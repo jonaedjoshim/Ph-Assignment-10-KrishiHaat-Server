@@ -11,6 +11,7 @@ import {
 import batchRoutes from "./modules/batch/batch.routes.js";
 import cropRoutes from "./modules/crop/crop.routes.js";
 import orderRoutes from "./modules/order/order.routes.js";
+import paymentRoutes from "./modules/payment/payment.routes.js";
 
 const allowedOrigins = [
   env.clientUrl,
@@ -49,6 +50,7 @@ export const createApp = () => {
   app.use("/api/crops", cropRoutes);
   app.use("/api/batches", batchRoutes);
   app.use("/api/orders", orderRoutes);
+  app.use("/api/payments", paymentRoutes);
 
   app.use(notFoundMiddleware);
   app.use(errorMiddleware);

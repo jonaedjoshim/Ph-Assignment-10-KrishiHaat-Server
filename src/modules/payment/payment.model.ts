@@ -2,9 +2,11 @@ import { model, models, Schema, type Model, type Types } from "mongoose";
 
 export type PaymentStatus =
   | "pending"
+  | "processing"
   | "valid"
   | "failed"
   | "cancelled"
+  | "refund_pending"
   | "refunded";
 
 export interface IPayment {
@@ -12,6 +14,7 @@ export interface IPayment {
   orderId: Types.ObjectId;
   tranId: string;
   valId?: string;
+  sessionKey?: string;
   amount: number;
   currency: string;
   status: PaymentStatus;
@@ -31,11 +34,20 @@ const paymentSchema = new Schema<IPayment>(
     },
     tranId: { type: String, required: true, unique: true, trim: true },
     valId: { type: String, trim: true },
+    sessionKey: { type: String, trim: true },
     amount: { type: Number, required: true, min: 0 },
     currency: { type: String, default: "BDT" },
     status: {
       type: String,
-      enum: ["pending", "valid", "failed", "cancelled", "refunded"],
+      enum: [
+        "pending",
+        "processing",
+        "valid",
+        "failed",
+        "cancelled",
+        "refund_pending",
+        "refunded",
+      ],
       default: "pending",
     },
     gatewayResponse: { type: Schema.Types.Mixed },

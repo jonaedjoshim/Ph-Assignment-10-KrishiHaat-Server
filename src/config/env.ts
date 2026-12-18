@@ -3,7 +3,13 @@ import dotenv from "dotenv";
 dotenv.config();
 
 const isProduction = process.env.NODE_ENV === "production";
-const requiredInProduction = ["CLIENT_URL", "SERVER_URL", "MONGODB_URI"] as const;
+const requiredInProduction = [
+  "CLIENT_URL",
+  "SERVER_URL",
+  "MONGODB_URI",
+  "SSLCOMMERZ_STORE_ID",
+  "SSLCOMMERZ_STORE_PASSWORD",
+] as const;
 
 if (isProduction) {
   const missing = requiredInProduction.filter((key) => !process.env[key]);
@@ -24,6 +30,10 @@ export const env = {
     process.env.SERVER_URL || `http://localhost:${process.env.PORT || 5000}`,
   ),
   mongodbUri: process.env.MONGODB_URI || "",
+  sslcommerzBaseUrl:
+    process.env.SSLCOMMERZ_IS_LIVE === "true"
+      ? "https://securepay.sslcommerz.com"
+      : "https://sandbox.sslcommerz.com",
   sslcommerzStoreId: process.env.SSLCOMMERZ_STORE_ID || "",
   sslcommerzStorePassword: process.env.SSLCOMMERZ_STORE_PASSWORD || "",
   sslcommerzIsLive: process.env.SSLCOMMERZ_IS_LIVE === "true",
