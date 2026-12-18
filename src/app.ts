@@ -8,6 +8,7 @@ import {
   errorMiddleware,
   notFoundMiddleware,
 } from "./middlewares/error.middleware.js";
+import cropRoutes from "./modules/crop/crop.routes.js";
 
 const allowedOrigins = [
   env.clientUrl,
@@ -42,6 +43,8 @@ export const createApp = () => {
   app.get("/health", (_req, res) => {
     res.json({ success: true, message: "KrishiHaat server is running" });
   });
+
+  app.use("/api/crops", cropRoutes);
 
   app.use(notFoundMiddleware);
   app.use(errorMiddleware);
