@@ -1,0 +1,54 @@
+import { model, models, Schema, type Model, type Types } from "mongoose";
+
+export type PaymentStatus =
+  | "pending"
+  | "valid"
+  | "failed"
+  | "cancelled"
+  | "refunded";
+
+export interface IPayment {
+  _id: Types.ObjectId;
+  orderId: Types.ObjectId;
+  tranId: string;
+  valId?: string;
+  amount: number;
+  currency: string;
+  status: PaymentStatus;
+  gatewayResponse?: unknown;
+  paidAt?: Date;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+const paymentSchema = new Schema<IPayment>(
+  {
+    orderId: {
+      type: Schema.Types.ObjectId,
+      ref: "Order",
+      required: true,
+      index: true,
+    },
+    tranId: { type: String, required: true, unique: true, trim: true },
+    valId: { type: String, trim: true },
+    amount: { type: Number, required: true, min: 0 },
+    currency: { type: String, default: "BDT" },
+    status: {
+      type: String,
+      enum: ["pending", "valid", "failed", "cancelled", "refunded"],
+      default: "pending",
+    },
+    gatewayResponse: { type: Schema.Types.Mixed },
+    paidAt: { type: Date },
+  },
+  {
+    collection: "payments",
+    timestamps: true,
+  },
+);
+
+paymentSchema.index({ status: 1, createdAt: -1 });
+
+export const Payment =
+  (models.Payment as Model<IPayment>) ||
+  model<IPayment>("Payment", paymentSchema);
