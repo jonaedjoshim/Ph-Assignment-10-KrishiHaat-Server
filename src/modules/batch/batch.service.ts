@@ -1,0 +1,188 @@
+import { randomUUID } from "node:crypto";
+
+import { Crop } from "../crop/crop.model.js";
+import { Order } from "../order/order.model.js";
+import { User } from "../user/user.model.js";
+import { HttpError } from "../../utils/httpError.js";
+import { Batch, type IBatch } from "./batch.model.js";
+import type {
+  BatchStatusInput,
+  CreateBatchInput,
+  ListBatchesQuery,
+  UpdateBatchInput,
+} from "./batch.validation.js";
+
+type BatchScope = {
+  publicOnly?: boolean;
+  operatorEmail?: string;
+  all?: boolean;
+};
+
+const generateCode = (cropName: string, harvestDate: Date) => {
+  const date = harvestDate.toISOString().slice(2, 10).replace(/-/g, "");
+  const prefix =
+    cropName
+      .toUpperCase()
+      .replace(/[^A-Z0-9]+/g, "")
+      .slice(0, 4) || "CROP";
+  return `KH-${date}-${prefix}-${randomUUID().slice(0, 6).toUpperCase()}`;
+};
+
+const buildFilter = (
+  query: ListBatchesQuery,
+  scope: BatchScope,
+): Record<string, unknown> => {
+  const filter: Record<string, unknown> = {};
+
+  if (scope.publicOnly) {
+    filter.status = "open";
+    filter.availableKg = { $gt: 0 };
+  }
+  if (scope.operatorEmail) filter.operatorEmail = scope.operatorEmail;
+  if (query.status && !scope.publicOnly) filter.status = query.status;
+  if (query.district) filter.district = query.district;
+  if (query.cropId) filter.cropId = query.cropId;
+
+  return filter;
+};
+
+export const listBatches = async (
+  query: ListBatchesQuery,
+  scope: BatchScope = {},
+) => {
+  const filter = buildFilter(query, scope);
+  const sort: Record<string, 1 | -1> = {
+    [query.sort]: query.order === "asc" ? 1 : -1,
+  };
+
+  const [items, total] = await Promise.all([
+    Batch.find(filter)
+      .populate("cropId", "name nameBn image")
+      .sort(sort)
+      .skip((query.page - 1) * query.limit)
+      .limit(query.limit)
+      .lean(),
+    Batch.countDocuments(filter),
+  ]);
+
+  return {
+    items,
+    total,
+    page: query.page,
+    limit: query.limit,
+    totalPages: Math.max(1, Math.ceil(total / query.limit)),
+  };
+};
+
+export const getBatchById = async (
+  id: string,
+  scope: BatchScope = {},
+): Promise<IBatch> => {
+  const filter: Record<string, unknown> = { _id: id };
+  if (scope.publicOnly) {
+    filter.status = "open";
+    filter.availableKg = { $gt: 0 };
+  }
+  if (scope.operatorEmail) filter.operatorEmail = scope.operatorEmail;
+
+  const batch = await Batch.findOne(filter)
+    .populate("cropId", "name nameBn image")
+    .lean();
+  if (!batch) throw new HttpError(404, "Batch not found");
+  return batch as unknown as IBatch;
+};
+
+export const createBatch = async (
+  input: CreateBatchInput,
+  operatorEmail: string,
+): Promise<IBatch> => {
+  const crop = await Crop.findOne({ _id: input.cropId, isActive: true }).lean();
+  if (!crop) throw new HttpError(400, "Selected crop is not available");
+
+  const operator = await User.findOne({ email: operatorEmail }).lean();
+  const code = generateCode(crop.name, input.harvestDate);
+
+  return Batch.create({
+    ...input,
+    code,
+    operatorEmail,
+    ...(operator?.name ? { operatorName: operator.name } : {}),
+    availableKg: input.totalKg,
+    status: "open",
+  });
+};
+
+const assertEditable = async (id: string, operatorEmail: string) => {
+  const batch = await Batch.findById(id);
+  if (!batch) throw new HttpError(404, "Batch not found");
+  if (batch.operatorEmail !== operatorEmail) {
+    throw new HttpError(403, "You can only edit your own batches");
+  }
+  if (batch.status !== "open") {
+    throw new HttpError(409, "Only open batches can be edited");
+  }
+  return batch;
+};
+
+export const updateBatch = async (
+  id: string,
+  input: UpdateBatchInput,
+  operatorEmail: string,
+): Promise<IBatch> => {
+  const batch = await assertEditable(id, operatorEmail);
+  const soldKg = batch.totalKg - batch.availableKg;
+  if (input.totalKg !== undefined && input.totalKg < soldKg) {
+    throw new HttpError(400, "totalKg cannot be lower than already sold stock");
+  }
+
+  batch.set(input);
+  await batch.save();
+  return batch;
+};
+
+export const deleteBatch = async (id: string, operatorEmail: string) => {
+  const batch = await assertEditable(id, operatorEmail);
+  const activeOrders = await Order.exists({
+    batchId: batch._id,
+    status: { $ne: "cancelled" },
+  });
+  if (activeOrders) {
+    throw new HttpError(409, "Batch has orders and cannot be deleted");
+  }
+
+  await Batch.findByIdAndDelete(id);
+  return { id };
+};
+
+const transitions: Record<BatchStatusInput["status"], "open" | "dispatched"> = {
+  dispatched: "open",
+  delivered: "dispatched",
+  cancelled: "open",
+};
+
+export const changeBatchStatus = async (
+  id: string,
+  input: BatchStatusInput,
+  operatorEmail: string,
+): Promise<IBatch> => {
+  const requiredFrom = transitions[input.status];
+  const batch = await Batch.findOneAndUpdate(
+    { _id: id, operatorEmail, status: requiredFrom },
+    { status: input.status },
+    { new: true },
+  ).lean();
+
+  if (!batch) {
+    const existing = await Batch.findById(id).lean();
+    if (!existing) throw new HttpError(404, "Batch not found");
+    if (existing.operatorEmail !== operatorEmail) {
+      throw new HttpError(403, "You can only manage your own batches");
+    }
+    throw new HttpError(
+      409,
+      `Cannot move a ${existing.status} batch to ${input.status}`,
+    );
+  }
+
+  return batch;
+};

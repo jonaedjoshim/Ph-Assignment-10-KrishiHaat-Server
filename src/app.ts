@@ -8,6 +8,7 @@ import {
   errorMiddleware,
   notFoundMiddleware,
 } from "./middlewares/error.middleware.js";
+import batchRoutes from "./modules/batch/batch.routes.js";
 import cropRoutes from "./modules/crop/crop.routes.js";
 
 const allowedOrigins = [
@@ -45,6 +46,7 @@ export const createApp = () => {
   });
 
   app.use("/api/crops", cropRoutes);
+  app.use("/api/batches", batchRoutes);
 
   app.use(notFoundMiddleware);
   app.use(errorMiddleware);
