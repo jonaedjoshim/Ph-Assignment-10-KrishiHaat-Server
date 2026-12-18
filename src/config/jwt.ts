@@ -2,7 +2,7 @@ import { createRemoteJWKSet, jwtVerify } from "jose";
 
 import { env } from "./env.js";
 
-const jwks = createRemoteJWKSet(new URL(`${env.clientUrl}/api/auth/jwks`));
+const jwks = createRemoteJWKSet(new URL("/api/auth/jwks", env.clientUrl));
 
 export type TokenClaims = {
   id: string;

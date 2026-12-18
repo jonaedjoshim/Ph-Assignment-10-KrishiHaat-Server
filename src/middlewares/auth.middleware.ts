@@ -16,7 +16,9 @@ export const verifyToken = async (
     }
 
     const token = header.slice(7).trim();
-    const claims = await verifyBearerToken(token);
+    const claims = await verifyBearerToken(token).catch(() => {
+      throw new HttpError(401, "Unauthorized: invalid or expired token");
+    });
 
     // Always read the current role/verification state from the DB.
     const user = await User.findOne({ email: claims.email }).lean();

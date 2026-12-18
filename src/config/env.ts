@@ -1,16 +1,31 @@
-import dotenv from 'dotenv';
+import dotenv from "dotenv";
 
 dotenv.config();
 
+const isProduction = process.env.NODE_ENV === "production";
+const requiredInProduction = ["CLIENT_URL", "SERVER_URL", "MONGODB_URI"] as const;
+
+if (isProduction) {
+  const missing = requiredInProduction.filter((key) => !process.env[key]);
+  if (missing.length > 0) {
+    throw new Error(
+      `Missing required environment variables in production: ${missing.join(", ")}`,
+    );
+  }
+}
+
+const toOrigin = (value: string) => new URL(value).origin;
+
 export const env = {
   port: Number(process.env.PORT || 5000),
-  nodeEnv: process.env.NODE_ENV || 'development',
-  clientUrl: process.env.CLIENT_URL || 'http://localhost:3000',
-  serverUrl: process.env.SERVER_URL || `http://localhost:${process.env.PORT || 5000}`,
-  mongodbUri: process.env.MONGODB_URI || '',
-  jwtSecret: process.env.JWT_SECRET || '',
-  sslcommerzStoreId: process.env.SSLCOMMERZ_STORE_ID || '',
-  sslcommerzStorePassword: process.env.SSLCOMMERZ_STORE_PASSWORD || '',
-  sslcommerzIsLive: process.env.SSLCOMMERZ_IS_LIVE === 'true',
-  geminiApiKey: process.env.GEMINI_API_KEY || '',
+  nodeEnv: process.env.NODE_ENV || "development",
+  clientUrl: toOrigin(process.env.CLIENT_URL || "http://localhost:3000"),
+  serverUrl: toOrigin(
+    process.env.SERVER_URL || `http://localhost:${process.env.PORT || 5000}`,
+  ),
+  mongodbUri: process.env.MONGODB_URI || "",
+  sslcommerzStoreId: process.env.SSLCOMMERZ_STORE_ID || "",
+  sslcommerzStorePassword: process.env.SSLCOMMERZ_STORE_PASSWORD || "",
+  sslcommerzIsLive: process.env.SSLCOMMERZ_IS_LIVE === "true",
+  geminiApiKey: process.env.GEMINI_API_KEY || "",
 };

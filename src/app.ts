@@ -1,21 +1,46 @@
-import cors from 'cors';
-import express from 'express';
-import { env } from './config/env.js';
-import { errorMiddleware, notFoundMiddleware } from './middlewares/error.middleware.js';
+import cors from "cors";
+import express from "express";
+import { rateLimit } from "express-rate-limit";
+import helmet from "helmet";
+
+import { env } from "./config/env.js";
+import {
+  errorMiddleware,
+  notFoundMiddleware,
+} from "./middlewares/error.middleware.js";
+
+const allowedOrigins = [
+  env.clientUrl,
+  ...(env.nodeEnv === "development" ? ["http://localhost:3000"] : []),
+];
 
 export const createApp = () => {
   const app = express();
 
+  // Render / reverse proxies terminate TLS before the request reaches Express.
+  app.set("trust proxy", 1);
+
+  app.use(helmet());
   app.use(
     cors({
-      origin: [env.clientUrl, 'http://localhost:3000'],
+      origin: allowedOrigins,
       credentials: true,
+      methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+      allowedHeaders: ["Content-Type", "Authorization"],
     }),
   );
-  app.use(express.json());
+  app.use(express.json({ limit: "1mb" }));
 
-  app.get('/health', (_req, res) => {
-    res.json({ success: true, message: 'KrishiHaat server is running' });
+  const apiLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 200,
+    standardHeaders: "draft-7",
+    legacyHeaders: false,
+  });
+  app.use("/api", apiLimiter);
+
+  app.get("/health", (_req, res) => {
+    res.json({ success: true, message: "KrishiHaat server is running" });
   });
 
   app.use(notFoundMiddleware);
