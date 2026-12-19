@@ -1,4 +1,5 @@
-import { model, models, Schema, type Model, type Types } from "mongoose";
+import mongoose, { Schema } from "mongoose";
+import type { Model, Types } from "mongoose";
 
 export type BatchStatus = "open" | "dispatched" | "delivered" | "cancelled";
 
@@ -70,4 +71,5 @@ batchSchema.index({ operatorEmail: 1, status: 1 });
 batchSchema.index({ cropId: 1, status: 1 });
 
 export const Batch =
-  (models.Batch as Model<IBatch>) || model<IBatch>("Batch", batchSchema);
+  ((mongoose.models as Record<string, Model<IBatch>>).Batch) ||
+  mongoose.model<IBatch>("Batch", batchSchema);

@@ -1,4 +1,5 @@
-import { model, models, Schema, type Model, type Types } from "mongoose";
+import mongoose, { Schema } from "mongoose";
+import type { Model, Types } from "mongoose";
 
 export type PaymentStatus =
   | "pending"
@@ -62,5 +63,5 @@ const paymentSchema = new Schema<IPayment>(
 paymentSchema.index({ status: 1, createdAt: -1 });
 
 export const Payment =
-  (models.Payment as Model<IPayment>) ||
-  model<IPayment>("Payment", paymentSchema);
+  ((mongoose.models as Record<string, Model<IPayment>>).Payment) ||
+  mongoose.model<IPayment>("Payment", paymentSchema);

@@ -1,4 +1,5 @@
-import { model, models, Schema, type Model, type Types } from "mongoose";
+import mongoose, { Schema } from "mongoose";
+import type { Model, Types } from "mongoose";
 
 export type CropCategory = "vegetable" | "fruit" | "grain" | "herb" | "other";
 
@@ -35,4 +36,6 @@ const cropSchema = new Schema<ICrop>(
 
 cropSchema.index({ isActive: 1, name: 1 });
 
-export const Crop = (models.Crop as Model<ICrop>) || model<ICrop>("Crop", cropSchema);
+export const Crop =
+  ((mongoose.models as Record<string, Model<ICrop>>).Crop) ||
+  mongoose.model<ICrop>("Crop", cropSchema);

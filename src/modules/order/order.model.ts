@@ -1,4 +1,5 @@
-import { model, models, Schema, type Model, type Types } from "mongoose";
+import mongoose, { Schema } from "mongoose";
+import type { Model, Types } from "mongoose";
 
 export type OrderStatus = "pending" | "confirmed" | "cancelled";
 export type PaymentStatus =
@@ -66,4 +67,5 @@ orderSchema.index({ batchId: 1, status: 1 });
 orderSchema.index({ paymentStatus: 1 });
 
 export const Order =
-  (models.Order as Model<IOrder>) || model<IOrder>("Order", orderSchema);
+  ((mongoose.models as Record<string, Model<IOrder>>).Order) ||
+  mongoose.model<IOrder>("Order", orderSchema);

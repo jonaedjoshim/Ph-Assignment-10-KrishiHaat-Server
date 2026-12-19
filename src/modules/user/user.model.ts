@@ -1,4 +1,5 @@
-import { model, models, Schema, type Model, type Types } from "mongoose";
+import mongoose, { Schema } from "mongoose";
+import type { Model, Types } from "mongoose";
 
 export type UserRole = "user" | "operator" | "admin";
 
@@ -42,4 +43,5 @@ const userSchema = new Schema<IAuthUser>(
 );
 
 export const User =
-  (models.User as Model<IAuthUser>) || model<IAuthUser>("User", userSchema);
+  ((mongoose.models as Record<string, Model<IAuthUser>>).User) ||
+  mongoose.model<IAuthUser>("User", userSchema);
