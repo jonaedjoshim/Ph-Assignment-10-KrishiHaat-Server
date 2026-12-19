@@ -8,7 +8,10 @@ import { Order } from "../order/order.model.js";
 import { User } from "../user/user.model.js";
 import { HttpError } from "../../utils/httpError.js";
 import { Payment, type IPayment } from "./payment.model.js";
-import type { CallbackInput } from "./payment.validation.js";
+import type {
+  CallbackInput,
+  ListPaymentsQuery,
+} from "./payment.validation.js";
 
 type GatewayInitResponse = {
   status?: string;
@@ -359,4 +362,40 @@ export const listMyPayments = async (userEmail: string) => {
   return Payment.find({ orderId: { $in: orderIds } })
     .sort({ createdAt: -1 })
     .lean();
+};
+
+/** Admin view: no gateway secrets/responses are exposed. */
+const adminPaymentFields =
+  "_id orderId tranId amount currency status paidAt createdAt updatedAt";
+
+export const listAllPayments = async (query: ListPaymentsQuery) => {
+  const filter: Record<string, unknown> = {};
+  if (query.status) filter.status = query.status;
+
+  const [items, total] = await Promise.all([
+    Payment.find(filter)
+      .select(adminPaymentFields)
+      .populate({
+        path: "orderId",
+        select: "userEmail quantityKg totalAmount status paymentStatus batchId",
+        populate: {
+          path: "batchId",
+          select: "code district cropId",
+          populate: { path: "cropId", select: "name nameBn" },
+        },
+      })
+      .sort({ createdAt: -1 })
+      .skip((query.page - 1) * query.limit)
+      .limit(query.limit)
+      .lean(),
+    Payment.countDocuments(filter),
+  ]);
+
+  return {
+    items,
+    total,
+    page: query.page,
+    limit: query.limit,
+    totalPages: Math.max(1, Math.ceil(total / query.limit)),
+  };
 };

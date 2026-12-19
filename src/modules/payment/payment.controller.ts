@@ -5,6 +5,7 @@ import * as paymentService from "./payment.service.js";
 import {
   callbackSchema,
   initPaymentSchema,
+  listPaymentsQuerySchema,
   type CallbackInput,
 } from "./payment.validation.js";
 
@@ -58,4 +59,9 @@ export const ipn = handleCallback("ipn");
 export const listMyPayments = async (req: Request, res: Response) => {
   const payments = await paymentService.listMyPayments(req.user!.email);
   res.json({ success: true, data: payments });
+};
+
+export const listAllPayments = async (req: Request, res: Response) => {
+  const query = listPaymentsQuerySchema.parse(req.query);
+  res.json({ success: true, ...(await paymentService.listAllPayments(query)) });
 };
