@@ -19,6 +19,7 @@ router.post("/ipn", asyncHandler(controller.ipn));
 router.use(verifyToken);
 router.post("/init", verifyUser, asyncHandler(controller.initPayment));
 router.get("/mine", verifyUser, asyncHandler(controller.listMyPayments));
+router.get("/my", verifyUser, asyncHandler(controller.listMyPayments));
 router.get("/all", verifyAdmin, asyncHandler(controller.listAllPayments));
 
 export default router;

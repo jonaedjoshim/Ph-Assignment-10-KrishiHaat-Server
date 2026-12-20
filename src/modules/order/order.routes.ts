@@ -14,6 +14,7 @@ router.use(verifyToken);
 
 router.post("/", verifyUser, asyncHandler(controller.createOrder));
 router.get("/", verifyUser, asyncHandler(controller.listMyOrders));
+router.get("/my", verifyUser, asyncHandler(controller.listMyOrders));
 router.get("/mine/:id", verifyUser, asyncHandler(controller.getMyOrderById));
 router.get(
   "/batch/:batchId",

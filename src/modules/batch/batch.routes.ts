@@ -22,6 +22,12 @@ router.get(
   asyncHandler(controller.listMyBatches),
 );
 router.get("/all", verifyToken, verifyAdmin, asyncHandler(controller.listAllBatches));
+router.get(
+  "/:id/orders",
+  verifyToken,
+  verifyOperator,
+  asyncHandler(controller.listBatchOrders),
+);
 
 router.get("/:id", asyncHandler(controller.getBatchById));
 

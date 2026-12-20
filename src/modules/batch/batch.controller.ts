@@ -1,6 +1,8 @@
 import type { Request, Response } from "express";
 
 import { HttpError } from "../../lib/httpError.js";
+import * as orderService from "../order/order.service.js";
+import { listOrdersQuerySchema } from "../order/order.validation.js";
 import * as batchService from "./batch.service.js";
 import {
   batchIdSchema,
@@ -62,6 +64,16 @@ export const updateBatch = async (req: Request, res: Response) => {
 export const deleteBatch = async (req: Request, res: Response) => {
   const result = await batchService.deleteBatch(parseId(req.params), req.user!.email);
   res.json({ success: true, message: "Batch deleted", data: result });
+};
+
+export const listBatchOrders = async (req: Request, res: Response) => {
+  const query = listOrdersQuerySchema.parse(req.query);
+  const result = await orderService.listBatchOrders(
+    parseId(req.params),
+    req.user!.email,
+    query,
+  );
+  res.json({ success: true, ...result });
 };
 
 export const getOperatorStats = async (req: Request, res: Response) => {
