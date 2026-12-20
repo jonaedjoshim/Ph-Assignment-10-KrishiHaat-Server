@@ -14,23 +14,28 @@
 
 ## Crop Rules
 - Public users see active crops only.
-- Admin can list/manage all crops.
-- Crop is referenced by batches (`cropId`).
+- Admin can list/manage all crops (create, edit, activate/deactivate, delete).
+- Crop is referenced by batches (`cropId`); a crop used by any batch cannot be deleted — admin can only deactivate it.
+- Only verified operators can create batches, and only from active crops.
 
 ## Batch Rules
 - Public listing shows only open, available batches (`status=open`, `availableKg>0`).
 - Batch belongs to an operator (`operatorEmail`/name).
 - Batch has `totalKg`, `availableKg`, `pricePerKg`, `harvestDate`, district/location.
 - Operator can manage only own batches.
-- Status transitions are controlled by service (e.g. open -> dispatched/delivered/cancelled as allowed).
-- Batch edits/deletes must respect sold/reserved/order safety guards in service.
+- Status transitions: `open -> dispatched -> delivered`, or `open -> cancelled`. `delivered` and `cancelled` are final.
+- When a batch is dispatched/delivered/cancelled, its confirmed orders follow the same status. A cancelled open batch makes its paid orders `cancelled` with `paymentStatus: refund_pending`.
+- Operator can edit a batch only while it is `open`, and `totalKg` cannot go below kg already sold.
+- A batch can be deleted only if it has no confirmed orders.
+- A batch with `availableKg = 0` shows Sold Out and cannot be ordered.
 
 ## Order Rules
-- Buyer submits quantity for a batch; server validates batch availability.
-- `unitPrice` is snapshotted from batch at order time.
-- `totalAmount` is calculated on server (`quantityKg * unitPrice`), never trusted from client.
-- Orders start as pending payment flow (status/paymentStatus controlled by service).
-- Operator can view orders for batches they own.
+- Buyer can order only from a batch that is `open` and whose `harvestDate` has not passed.
+- `quantityKg` must be a whole number, at least the batch `minOrderKg`, and not more than `availableKg` (checked on client and again on server).
+- `pricePerKg` and `deliveryCharge` are snapshotted from the batch at order time.
+- `totalAmount` is calculated on server (`quantityKg * pricePerKg + deliveryCharge`), never trusted from client.
+- Orders start as `pending` / `unpaid` with a unique `tranId`.
+- Buyer sees only own orders; operator sees only orders of own batches. Server filters by the token email (`req.user.email`), never by email from URL/body.
 
 ## Payment Rules (SSLCommerz)
 - Payment init is server-side and tied to an order.

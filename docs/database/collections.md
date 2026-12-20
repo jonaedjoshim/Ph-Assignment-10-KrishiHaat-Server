@@ -1,23 +1,24 @@
 # KrishiHaat Database Collections
 
 Database: MongoDB (Mongoose). Server models live in `src/modules/*/*.model.ts`.
+The assignment's 5 own collections are `user` (BetterAuth-owned), `crops`,
+`batches`, `orders`, `payments`. BetterAuth's auto-created
+`session`/`account`/`verification` collections are not counted in the 5.
 
 ## `user` (BetterAuth-owned)
 Source: `src/modules/user/user.model.ts` (`collection: "user"`, `strict: false`)
-
-Purpose: auth identity + app profile/role fields.
 
 Fields used by app:
 - `name` string (required)
 - `email` string (required, unique)
 - `image` string (optional)
-- `role` enum: `user | operator | admin` (default `user`)
-- `phone`, `district`, `address`, `farmName` string (optional)
-- `isVerified` boolean (default `false`, used for operator verification)
-- `createdAt`, `updatedAt` timestamps
+- `role` enum: `user | operator | admin` (default `user`, only `user`/`operator` selectable at register)
+- `phone`, `district`, `address`, `farmName` string (optional; `farmName` is operators only)
+- `isVerified` boolean (default `false`; admin sets `true` for operators)
+- timestamps
 
 Notes:
-- BetterAuth may store additional auth fields (`emailVerified`, sessions/accounts etc. managed by BetterAuth adapter).
+- BetterAuth stores its own auth fields (e.g. `emailVerified`) plus sessions/accounts.
 - Server reads role/verification from DB on each protected request.
 
 ## `crops`
@@ -26,78 +27,72 @@ Source: `src/modules/crop/crop.model.ts`
 Fields:
 - `name` string, required, unique, trim
 - `nameBn` string, optional
-- `category` enum: `vegetable | fruit | grain | herb | other`
-- `image` string, optional
-- `description` string, optional
+- `category` enum: `Fruit | Vegetable | Rice & Grain | Fish | Honey & Dairy | Spice` (default `Vegetable`)
+- `season`, `image`, `description` string, optional
 - `isActive` boolean, default `true`
 - timestamps
 
-Indexes:
-- `{ isActive: 1, name: 1 }`
+Indexes: `{ isActive: 1, name: 1 }`
 
 ## `batches`
 Source: `src/modules/batch/batch.model.ts`
 
 Fields:
-- `cropId` ObjectId -> `Crop` (required)
-- `operatorEmail` string (required)
-- `operatorName` string (optional)
-- `code` string unique (generated)
-- `totalKg` number > 0
-- `availableKg` number >= 0
-- `pricePerKg` number > 0
-- `harvestDate` Date
-- `district` string (required)
-- `location`, `image`, `description` optional
+- `cropId` ObjectId -> `Crop` (required, indexed)
+- `cropName`, `category` string — snapshots copied from the crop at creation
+- `title` string (required)
+- `operatorEmail` string (required, lowercase), `operatorName`, `farmName` snapshots from session
+- `code` string, required, unique, uppercase (generated)
+- `totalKg` number (min 0.5), `availableKg` number (min 0, starts equal to `totalKg`)
+- `pricePerKg` number (min 1), `minOrderKg` integer (min 1), `deliveryCharge` number (min 0)
+- `harvestDate` Date (required)
+- `district` string (required), `location`, `image`, `description` optional
 - `status` enum: `open | dispatched | delivered | cancelled` (default `open`)
 - timestamps
 
 Indexes:
 - `{ status: 1, harvestDate: -1 }`
-- `{ operatorEmail: 1, createdAt: -1 }`
+- `{ operatorEmail: 1, status: 1 }`
 - `{ cropId: 1, status: 1 }`
 
-Business rule:
-- `availableKg` is decremented only after validated successful payment (atomic update path in payment service).
+Invariant: a `pre("validate")` hook rejects `availableKg > totalKg`. Stock is
+decremented only after a validated successful payment, via the atomic guarded
+update in the payment service.
 
 ## `orders`
 Source: `src/modules/order/order.model.ts`
 
 Fields:
-- `batchId` ObjectId -> `Batch` (required)
-- `userEmail` string (required)
-- `userName` string (optional)
-- `quantityKg` number (min 0.5)
-- `unitPrice` number > 0 (server snapshot)
-- `totalAmount` number > 0 (server calculated: `quantityKg * unitPrice`)
-- `status` enum: `pending | confirmed | cancelled`
-- `paymentStatus` enum: `pending | paid | failed | refund_pending | refunded`
-- `paymentId` ObjectId -> `Payment` (optional)
-- `deliveryAddress`, `phone`, `note` optional
+- `batchId` ObjectId -> `Batch` (required, indexed)
+- Snapshots copied from the batch: `batchTitle`, `cropName`, `image`, `harvestDate`, `operatorEmail`, `farmName`
+- `buyerEmail` string (required, lowercase), `buyerName`, `buyerPhone`, `deliveryDistrict`, `deliveryAddress`
+- `tranId` string, required, unique
+- `quantityKg` number (min 1), `pricePerKg` number (snapshot), `deliveryCharge` number (snapshot)
+- `totalAmount` number — always server-calculated: `quantityKg * pricePerKg + deliveryCharge`
+- `status` enum: `pending | confirmed | dispatched | delivered | failed | cancelled` (default `pending`)
+- `paymentStatus` enum: `unpaid | pending | paid | failed | refund_pending | refunded` (default `unpaid`)
+- `paymentId` ObjectId -> `Payment` (optional), `note` optional
 - timestamps
 
 Indexes:
-- `{ userEmail: 1, createdAt: -1 }`
-- `{ batchId: 1, createdAt: -1 }`
+- `{ buyerEmail: 1, createdAt: -1 }`
+- `{ batchId: 1, status: 1 }`
+- `{ paymentStatus: 1 }`
 
 ## `payments`
 Source: `src/modules/payment/payment.model.ts`
 
 Fields:
-- `orderId` ObjectId -> `Order` (required)
-- `tranId` string required unique
-- `valId`, `sessionKey` optional
-- `amount` number >= 0
-- `currency` string default `BDT`
-- `status` enum: `pending | processing | valid | failed | cancelled | refund_pending | refunded`
+- `orderId` ObjectId -> `Order` (required, indexed), `batchId` ObjectId (optional, indexed)
+- Snapshots for history/analytics: `buyerEmail`, `operatorEmail`, `cropName`, `cardType`
+- `tranId` string, required, unique
+- `valId`, `sessionKey` optional (valId only on validated payments)
+- `amount` number (min 0), `currency` string default `BDT`
+- `status` enum: `pending | processing | valid | failed | cancelled | refund_pending | refunded` (default `pending`)
 - `gatewayResponse` mixed (raw gateway payload; never expose publicly)
-- `paidAt` Date optional
-- timestamps
+- `paidAt` optional, timestamps
 
-Indexes:
-- `{ status: 1, createdAt: -1 }`
-- `tranId` unique
-- `orderId` indexed
+Indexes: `{ status: 1, createdAt: -1 }`, unique `tranId`, `orderId` indexed.
 
-Security note:
-- Admin list API returns safe payment fields only; gateway secrets/responses are not exposed.
+Security note: admin/public APIs return safe payment fields only; raw gateway
+responses and secrets are never exposed.

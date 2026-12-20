@@ -38,14 +38,16 @@ Server expects:
 | PATCH | `/api/batches/:id/status` | Verified operator | Change status (`dispatched`/`delivered`/`cancelled`) |
 | DELETE | `/api/batches/:id` | Verified operator | Delete own batch (service guards) |
 
-### Public batch query params
-- `search` (string): matches crop name/nameBn, code, district, location, description, operator name.
+### Public batch query params (server-side Challenge 1 + 3)
+- `search` (string, max 80): regex match over title, crop name, category, district, code and related text fields.
+- `category`: `Fruit | Vegetable | Rice & Grain | Fish | Honey & Dairy | Spice`
 - `district` (string)
 - `cropId` (ObjectId)
 - `status` (admin/operator scoped lists; public list is forced open)
 - `sort`: `harvestDate` | `pricePerKg` | `createdAt` (default `harvestDate`)
 - `order`: `asc` | `desc` (default `desc`)
-- `page` (default 1), `limit` (default 12, max 50)
+- `page` (default 1), `limit` (default 9, max 50)
+- Response includes `{ batches, total, page, limit, totalPages }` so pagination stays correct when filters change.
 
 ## Orders (`/api/orders`)
 All order routes require auth token.
@@ -54,8 +56,10 @@ All order routes require auth token.
 |---|---|---|---|
 | POST | `/api/orders` | User | Create pre-order (server calculates total) |
 | GET | `/api/orders` | User | List own orders |
+| GET | `/api/orders/my` | User | Alias of `GET /api/orders` (assignment path) |
 | GET | `/api/orders/mine/:id` | User | Get own order by id |
 | GET | `/api/orders/batch/:batchId` | Operator | List orders for own batch |
+| GET | `/api/batches/:id/orders` | Operator | Same batch order list via batch module |
 
 ## Payments (`/api/payments`)
 | Method | Path | Access | Purpose |
@@ -66,13 +70,24 @@ All order routes require auth token.
 | POST | `/api/payments/ipn` | Public (gateway callback) | Handle SSLCommerz IPN |
 | POST | `/api/payments/init` | User | Init payment for own pending order |
 | GET | `/api/payments/mine` | User | List own payments |
+| GET | `/api/payments/my` | User | Alias of `GET /api/payments/mine` (assignment path) |
 | GET | `/api/payments/all` | Admin | List all payments (safe fields only) |
+| GET | `/api/admin/payments` | Admin | Alias of `GET /api/payments/all` (assignment path) |
+| GET | `/api/admin/batches` | Admin | Alias of `GET /api/batches/all` (assignment path) |
+| GET | `/api/admin/users` | Admin | Alias of `GET /api/users` (assignment path) |
 
 ## Users (`/api/users`) - Admin
 | Method | Path | Access | Purpose |
 |---|---|---|---|
 | GET | `/api/users` | Admin | List users (`role`, `isVerified`, `page`, `limit`) |
 | PATCH | `/api/users/:id/verify` | Admin | Set `isVerified` true/false |
+
+## Dashboard Stats (MongoDB aggregation)
+| Method | Path | Access | Purpose |
+|---|---|---|---|
+| GET | `/api/user/stats` | User | Own totals: orders, active orders, kg purchased, total spent |
+| GET | `/api/operator/stats` | Operator | Own batches, open batches, kg sold, valid-payment revenue |
+| GET | `/api/admin/stats` | Admin | Platform users/operators (incl. pending verification), batches, revenue, revenue by crop category |
 
 ## Assistant (`/api/assistant`) - Signed-in
 Gemini-powered KrishiHaat help assistant. API key is server-only (`GEMINI_API_KEY`); client never sees it.
