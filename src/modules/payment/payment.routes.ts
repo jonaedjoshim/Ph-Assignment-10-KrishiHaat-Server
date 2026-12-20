@@ -4,7 +4,7 @@ import {
   verifyAdmin,
   verifyToken,
   verifyUser,
-} from "../../middlewares/auth.middleware.js";
+} from "../../middleware/auth.middleware.js";
 import { asyncHandler } from "../../lib/asyncHandler.js";
 import * as controller from "./payment.controller.js";
 

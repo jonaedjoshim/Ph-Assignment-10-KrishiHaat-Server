@@ -1,6 +1,6 @@
 import { Router } from "express";
 
-import { verifyAdmin, verifyToken } from "../../middlewares/auth.middleware.js";
+import { verifyAdmin, verifyToken } from "../../middleware/auth.middleware.js";
 import { asyncHandler } from "../../lib/asyncHandler.js";
 import {
   createCrop,

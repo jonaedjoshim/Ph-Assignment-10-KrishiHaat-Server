@@ -7,7 +7,7 @@ import { env } from "./config/env.js";
 import {
   errorMiddleware,
   notFoundMiddleware,
-} from "./middlewares/error.middleware.js";
+} from "./middleware/error.middleware.js";
 import batchRoutes from "./modules/batch/batch.routes.js";
 import cropRoutes from "./modules/crop/crop.routes.js";
 import orderRoutes from "./modules/order/order.routes.js";
