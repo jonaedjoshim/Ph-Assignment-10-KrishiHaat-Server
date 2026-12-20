@@ -1,13 +1,20 @@
 import mongoose, { Schema } from "mongoose";
 import type { Model, Types } from "mongoose";
 
-export type CropCategory = "vegetable" | "fruit" | "grain" | "herb" | "other";
+export type CropCategory =
+  | "Fruit"
+  | "Vegetable"
+  | "Rice & Grain"
+  | "Fish"
+  | "Honey & Dairy"
+  | "Spice";
 
 export interface ICrop {
   _id: Types.ObjectId;
   name: string;
   nameBn?: string;
   category: CropCategory;
+  season?: string;
   image?: string;
   description?: string;
   isActive: boolean;
@@ -21,9 +28,10 @@ const cropSchema = new Schema<ICrop>(
     nameBn: { type: String, trim: true },
     category: {
       type: String,
-      enum: ["vegetable", "fruit", "grain", "herb", "other"],
-      default: "vegetable",
+      enum: ["Fruit", "Vegetable", "Rice & Grain", "Fish", "Honey & Dairy", "Spice"],
+      default: "Vegetable",
     },
+    season: { type: String, trim: true },
     image: { type: String, trim: true },
     description: { type: String, trim: true },
     isActive: { type: Boolean, default: true },
