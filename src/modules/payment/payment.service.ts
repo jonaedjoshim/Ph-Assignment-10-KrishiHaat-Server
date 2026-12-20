@@ -57,9 +57,12 @@ export const initPayment = async (
   orderId: string,
   userEmail: string,
 ) => {
-  const order = await Order.findOne({ _id: orderId, userEmail }).lean();
+  const order = await Order.findOne({ _id: orderId, buyerEmail: userEmail }).lean();
   if (!order) throw new HttpError(404, "Order not found");
-  if (order.status !== "pending" || order.paymentStatus !== "pending") {
+  if (
+    order.status !== "pending" ||
+    (order.paymentStatus !== "unpaid" && order.paymentStatus !== "pending")
+  ) {
     throw new HttpError(409, "Order is not awaiting payment");
   }
 
@@ -72,7 +75,9 @@ export const initPayment = async (
   }
 
   const user = await User.findOne({ email: userEmail }).lean();
-  const tranId = `KH-${order._id.toString()}-${randomUUID().slice(0, 8).toUpperCase()}`;
+  const tranId =
+    order.tranId ??
+    `KH-${order._id.toString()}-${randomUUID().slice(0, 8).toUpperCase()}`;
 
   const payment = await Payment.create({
     orderId: order._id,
@@ -177,8 +182,8 @@ const markFailed = async (
   ).lean();
 
   await Order.updateOne(
-    { _id: payment.orderId, paymentStatus: "pending" },
-    { $set: { paymentStatus: "failed" } },
+    { _id: payment.orderId, status: "pending" },
+    { $set: { status: "failed" } },
   );
 
   return {
@@ -320,7 +325,10 @@ export const handlePaymentCallback = async (
     }
 
     const confirmedOrder = await Order.findOneAndUpdate(
-      { _id: order._id, paymentStatus: "pending" },
+      {
+        _id: order._id,
+        paymentStatus: { $in: ["unpaid", "pending"] },
+      },
       {
         $set: {
           status: "confirmed",
@@ -356,7 +364,7 @@ export const handlePaymentCallback = async (
 };
 
 export const listMyPayments = async (userEmail: string) => {
-  const orders = await Order.find({ userEmail }).select("_id").lean();
+  const orders = await Order.find({ buyerEmail: userEmail }).select("_id").lean();
   const orderIds = orders.map((order) => order._id);
 
   return Payment.find({ orderId: { $in: orderIds } })
@@ -377,7 +385,7 @@ export const listAllPayments = async (query: ListPaymentsQuery) => {
       .select(adminPaymentFields)
       .populate({
         path: "orderId",
-        select: "userEmail quantityKg totalAmount status paymentStatus batchId",
+        select: "buyerEmail buyerName quantityKg totalAmount status paymentStatus batchId tranId",
         populate: {
           path: "batchId",
           select: "code district cropId",

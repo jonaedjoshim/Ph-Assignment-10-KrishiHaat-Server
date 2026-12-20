@@ -9,8 +9,9 @@ export const batchParamSchema = z.object({ batchId: objectId });
 
 const orderFields = z.object({
   batchId: objectId,
-  quantityKg: z.number().positive().max(10_000),
+  quantityKg: z.number().int("Quantity must be a whole number of kg").positive().max(10_000),
   deliveryAddress: z.string().trim().max(160),
+  deliveryDistrict: z.string().trim().max(60),
   phone: z.string().trim().max(20),
   note: z.string().trim().max(500),
 });
@@ -20,6 +21,7 @@ export const createOrderSchema = orderFields.transform((data) => ({
   quantityKg: data.quantityKg,
   ...stripUndefined({
     deliveryAddress: data.deliveryAddress,
+    deliveryDistrict: data.deliveryDistrict,
     phone: data.phone,
     note: data.note,
   }),
@@ -27,8 +29,16 @@ export const createOrderSchema = orderFields.transform((data) => ({
 
 export const listOrdersQuerySchema = z
   .object({
-    status: z.enum(["pending", "confirmed", "cancelled"]),
+    status: z.enum([
+      "pending",
+      "confirmed",
+      "dispatched",
+      "delivered",
+      "failed",
+      "cancelled",
+    ]),
     paymentStatus: z.enum([
+      "unpaid",
       "pending",
       "paid",
       "failed",

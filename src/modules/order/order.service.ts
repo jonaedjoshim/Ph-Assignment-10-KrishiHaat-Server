@@ -1,3 +1,5 @@
+import { randomUUID } from "node:crypto";
+
 import { Batch } from "../batch/batch.model.js";
 import { User } from "../user/user.model.js";
 import { HttpError } from "../../lib/httpError.js";
@@ -39,24 +41,45 @@ export const createOrder = async (
   const batch = await Batch.findById(input.batchId).lean();
   if (!batch) throw new HttpError(404, "Batch not found");
   if (batch.status !== "open") throw new HttpError(409, "Batch is not open");
+  if (batch.harvestDate && new Date(batch.harvestDate).getTime() < Date.now()) {
+    throw new HttpError(409, "Harvest date has passed; ordering is closed");
+  }
+  const minOrderKg = batch.minOrderKg ?? 1;
+  if (input.quantityKg < minOrderKg) {
+    throw new HttpError(400, `Minimum order is ${minOrderKg} kg`);
+  }
   if (batch.availableKg < input.quantityKg) {
     throw new HttpError(409, "Not enough stock available");
   }
 
   const user = await User.findOne({ email: userEmail }).lean();
-  const unitPrice = batch.pricePerKg;
+  const pricePerKg = batch.pricePerKg;
+  const deliveryCharge = batch.deliveryCharge ?? 0;
   // Server owns pricing; the client never sends an amount.
-  const totalAmount = Math.round(input.quantityKg * unitPrice * 100) / 100;
+  const totalAmount =
+    Math.round((input.quantityKg * pricePerKg + deliveryCharge) * 100) / 100;
 
   return Order.create({
     batchId: batch._id,
-    userEmail,
-    ...(user?.name ? { userName: user.name } : {}),
+    batchTitle: batch.title ?? batch.cropName,
+    cropName: batch.cropName,
+    ...(batch.image ? { image: batch.image } : {}),
+    harvestDate: batch.harvestDate,
+    operatorEmail: batch.operatorEmail,
+    ...(batch.farmName ? { farmName: batch.farmName } : {}),
+    buyerEmail: userEmail,
+    ...(user?.name ? { buyerName: user.name } : {}),
+    ...(input.phone !== undefined ? { buyerPhone: input.phone } : {}),
+    ...(input.deliveryDistrict !== undefined
+      ? { deliveryDistrict: input.deliveryDistrict }
+      : {}),
+    tranId: `KH-${randomUUID().replace(/-/g, "").slice(0, 16).toUpperCase()}`,
     quantityKg: input.quantityKg,
-    unitPrice,
+    pricePerKg,
+    deliveryCharge,
     totalAmount,
     status: "pending",
-    paymentStatus: "pending",
+    paymentStatus: "unpaid",
     ...stripFields(input),
   });
 };
@@ -65,7 +88,6 @@ const stripFields = (input: CreateOrderInput) => ({
   ...(input.deliveryAddress !== undefined
     ? { deliveryAddress: input.deliveryAddress }
     : {}),
-  ...(input.phone !== undefined ? { phone: input.phone } : {}),
   ...(input.note !== undefined ? { note: input.note } : {}),
 });
 
@@ -73,7 +95,7 @@ export const listMyOrders = async (
   userEmail: string,
   query: ListOrdersQuery,
 ) => {
-  const filter: Record<string, unknown> = { userEmail };
+  const filter: Record<string, unknown> = { buyerEmail: userEmail };
   if (query.status) filter.status = query.status;
   if (query.paymentStatus) filter.paymentStatus = query.paymentStatus;
   return paginate(filter, query);
@@ -83,7 +105,7 @@ export const getMyOrderById = async (
   id: string,
   userEmail: string,
 ): Promise<IOrder> => {
-  const order = await Order.findOne({ _id: id, userEmail })
+  const order = await Order.findOne({ _id: id, buyerEmail: userEmail })
     .populate(orderPopulate)
     .lean();
   if (!order) throw new HttpError(404, "Order not found");

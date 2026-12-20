@@ -1,8 +1,15 @@
 import mongoose, { Schema } from "mongoose";
 import type { Model, Types } from "mongoose";
 
-export type OrderStatus = "pending" | "confirmed" | "cancelled";
+export type OrderStatus =
+  | "pending"
+  | "confirmed"
+  | "dispatched"
+  | "delivered"
+  | "failed"
+  | "cancelled";
 export type PaymentStatus =
+  | "unpaid"
   | "pending"
   | "paid"
   | "failed"
@@ -12,16 +19,25 @@ export type PaymentStatus =
 export interface IOrder {
   _id: Types.ObjectId;
   batchId: Types.ObjectId;
-  userEmail: string;
-  userName?: string;
+  batchTitle?: string;
+  cropName?: string;
+  image?: string;
+  harvestDate?: Date;
+  operatorEmail?: string;
+  farmName?: string;
+  buyerEmail: string;
+  buyerName?: string;
+  buyerPhone?: string;
+  deliveryDistrict?: string;
+  tranId: string;
   quantityKg: number;
-  unitPrice: number;
+  pricePerKg: number;
+  deliveryCharge: number;
   totalAmount: number;
   status: OrderStatus;
   paymentStatus: PaymentStatus;
   paymentId?: Types.ObjectId;
   deliveryAddress?: string;
-  phone?: string;
   note?: string;
   createdAt: Date;
   updatedAt: Date;
@@ -35,25 +51,35 @@ const orderSchema = new Schema<IOrder>(
       required: true,
       index: true,
     },
-    userEmail: { type: String, required: true, lowercase: true, trim: true },
-    userName: { type: String, trim: true },
-    quantityKg: { type: Number, required: true, min: 0.5 },
-    // Snapshot of the batch price and server-calculated total at order time.
-    unitPrice: { type: Number, required: true, min: 1 },
+    // Snapshots copied from the batch at order time.
+    batchTitle: { type: String, trim: true },
+    cropName: { type: String, trim: true },
+    image: { type: String, trim: true },
+    harvestDate: { type: Date },
+    operatorEmail: { type: String, trim: true },
+    farmName: { type: String, trim: true },
+    buyerEmail: { type: String, required: true, lowercase: true, trim: true },
+    buyerName: { type: String, trim: true },
+    buyerPhone: { type: String, trim: true },
+    deliveryDistrict: { type: String, trim: true },
+    tranId: { type: String, required: true, unique: true, trim: true },
+    quantityKg: { type: Number, required: true, min: 1 },
+    // Snapshot of batch pricing; total is server-calculated with delivery.
+    pricePerKg: { type: Number, required: true, min: 1 },
+    deliveryCharge: { type: Number, required: true, min: 0, default: 0 },
     totalAmount: { type: Number, required: true, min: 0 },
     status: {
       type: String,
-      enum: ["pending", "confirmed", "cancelled"],
+      enum: ["pending", "confirmed", "dispatched", "delivered", "failed", "cancelled"],
       default: "pending",
     },
     paymentStatus: {
       type: String,
-      enum: ["pending", "paid", "failed", "refund_pending", "refunded"],
-      default: "pending",
+      enum: ["unpaid", "pending", "paid", "failed", "refund_pending", "refunded"],
+      default: "unpaid",
     },
     paymentId: { type: Schema.Types.ObjectId, ref: "Payment" },
     deliveryAddress: { type: String, trim: true },
-    phone: { type: String, trim: true },
     note: { type: String, trim: true },
   },
   {
@@ -62,7 +88,7 @@ const orderSchema = new Schema<IOrder>(
   },
 );
 
-orderSchema.index({ userEmail: 1, createdAt: -1 });
+orderSchema.index({ buyerEmail: 1, createdAt: -1 });
 orderSchema.index({ batchId: 1, status: 1 });
 orderSchema.index({ paymentStatus: 1 });
 
