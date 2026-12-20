@@ -1,0 +1,80 @@
+# KrishiHaat API Endpoints
+
+Base URL (local): `http://localhost:5000`
+API prefix: `/api`
+Health: `GET /health`
+
+## Auth
+Authentication is handled by BetterAuth on the client (`/api/auth/*` in Next.js).
+Server expects:
+- `Authorization: Bearer <jwt>` for protected routes.
+- Server verifies JWT via client JWKS and reads current `role`/`isVerified` from DB.
+
+## Roles
+- `user`: buyer (can create/list own orders and payments).
+- `operator`: farmer group (must be verified for batch create/update/status/delete).
+- `admin`: platform admin (crop management, all batches, users, payments).
+
+## Crops (`/api/crops`)
+| Method | Path | Access | Purpose |
+|---|---|---|---|
+| GET | `/api/crops` | Public | List active crops |
+| GET | `/api/crops/admin` | Admin | List all crops |
+| GET | `/api/crops/admin/:id` | Admin | Get crop by id (any status) |
+| GET | `/api/crops/:id` | Public | Get active crop by id |
+| POST | `/api/crops` | Admin | Create crop |
+| PATCH | `/api/crops/:id` | Admin | Update crop |
+| DELETE | `/api/crops/:id` | Admin | Delete crop (guarded by service rules) |
+
+## Batches (`/api/batches`)
+| Method | Path | Access | Purpose |
+|---|---|---|---|
+| GET | `/api/batches` | Public | List open batches (`status=open`, `availableKg>0`) |
+| GET | `/api/batches/mine` | Operator | List own batches |
+| GET | `/api/batches/all` | Admin | List all batches |
+| GET | `/api/batches/:id` | Public | Get open batch by id |
+| POST | `/api/batches` | Verified operator | Create batch |
+| PATCH | `/api/batches/:id` | Verified operator | Update own open batch |
+| PATCH | `/api/batches/:id/status` | Verified operator | Change status (`dispatched`/`delivered`/`cancelled`) |
+| DELETE | `/api/batches/:id` | Verified operator | Delete own batch (service guards) |
+
+### Public batch query params
+- `search` (string): matches crop name/nameBn, code, district, location, description, operator name.
+- `district` (string)
+- `cropId` (ObjectId)
+- `status` (admin/operator scoped lists; public list is forced open)
+- `sort`: `harvestDate` | `pricePerKg` | `createdAt` (default `harvestDate`)
+- `order`: `asc` | `desc` (default `desc`)
+- `page` (default 1), `limit` (default 12, max 50)
+
+## Orders (`/api/orders`)
+All order routes require auth token.
+
+| Method | Path | Access | Purpose |
+|---|---|---|---|
+| POST | `/api/orders` | User | Create pre-order (server calculates total) |
+| GET | `/api/orders` | User | List own orders |
+| GET | `/api/orders/mine/:id` | User | Get own order by id |
+| GET | `/api/orders/batch/:batchId` | Operator | List orders for own batch |
+
+## Payments (`/api/payments`)
+| Method | Path | Access | Purpose |
+|---|---|---|---|
+| POST | `/api/payments/success` | Public (gateway callback) | Handle SSLCommerz success callback |
+| POST | `/api/payments/fail` | Public (gateway callback) | Handle SSLCommerz fail callback |
+| POST | `/api/payments/cancel` | Public (gateway callback) | Handle SSLCommerz cancel callback |
+| POST | `/api/payments/ipn` | Public (gateway callback) | Handle SSLCommerz IPN |
+| POST | `/api/payments/init` | User | Init payment for own pending order |
+| GET | `/api/payments/mine` | User | List own payments |
+| GET | `/api/payments/all` | Admin | List all payments (safe fields only) |
+
+## Users (`/api/users`) - Admin
+| Method | Path | Access | Purpose |
+|---|---|---|---|
+| GET | `/api/users` | Admin | List users (`role`, `isVerified`, `page`, `limit`) |
+| PATCH | `/api/users/:id/verify` | Admin | Set `isVerified` true/false |
+
+## Response / Error
+- Success responses use `{ success: true, ... }`.
+- Errors are handled by centralized middleware (`HttpError` + error middleware).
+- Protected routes return 401/403 for missing/invalid token or role mismatch.
