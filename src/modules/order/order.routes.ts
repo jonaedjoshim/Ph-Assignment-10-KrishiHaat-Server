@@ -4,8 +4,8 @@ import {
   verifyOperator,
   verifyToken,
   verifyUser,
-} from "../../middleware/auth.middleware.js";
-import { asyncHandler } from "../../lib/asyncHandler.js";
+} from "../../middleware/require-role.js";
+import { asyncHandler } from "../../lib/async-handler.js";
 import * as controller from "./order.controller.js";
 
 const router = Router();

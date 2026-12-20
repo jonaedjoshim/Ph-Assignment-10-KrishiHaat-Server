@@ -5,8 +5,8 @@ import {
   verifyOperator,
   verifyToken,
   verifyVerifiedOperator,
-} from "../../middleware/auth.middleware.js";
-import { asyncHandler } from "../../lib/asyncHandler.js";
+} from "../../middleware/require-role.js";
+import { asyncHandler } from "../../lib/async-handler.js";
 import * as controller from "./batch.controller.js";
 
 const router = Router();

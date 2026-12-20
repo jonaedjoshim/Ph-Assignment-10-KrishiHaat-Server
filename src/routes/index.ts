@@ -1,7 +1,7 @@
 import { Router } from "express";
 
-import { verifyAdmin, verifyOperator, verifyToken, verifyUser } from "../middleware/auth.middleware.js";
-import { asyncHandler } from "../lib/asyncHandler.js";
+import { verifyAdmin, verifyOperator, verifyToken, verifyUser } from "../middleware/require-role.js";
+import { asyncHandler } from "../lib/async-handler.js";
 import * as batchController from "../modules/batch/batch.controller.js";
 import batchRoutes from "../modules/batch/batch.routes.js";
 import cropRoutes from "../modules/crop/crop.routes.js";

@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 
 import { Batch } from "../batch/batch.model.js";
 import { User } from "../user/user.model.js";
-import { HttpError } from "../../lib/httpError.js";
+import { HttpError } from "../../lib/http-error.js";
 import { Order, type IOrder } from "./order.model.js";
 import type { CreateOrderInput, ListOrdersQuery } from "./order.validation.js";
 

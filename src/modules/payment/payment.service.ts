@@ -6,7 +6,7 @@ import { env } from "../../config/env.js";
 import { Batch } from "../batch/batch.model.js";
 import { Order } from "../order/order.model.js";
 import { User } from "../user/user.model.js";
-import { HttpError } from "../../lib/httpError.js";
+import { HttpError } from "../../lib/http-error.js";
 import { Payment, type IPayment } from "./payment.model.js";
 import type {
   CallbackInput,

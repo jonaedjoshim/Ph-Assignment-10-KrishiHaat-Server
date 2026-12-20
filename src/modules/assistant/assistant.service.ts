@@ -1,4 +1,4 @@
-import { HttpError } from "../../lib/httpError.js";
+import { HttpError } from "../../lib/http-error.js";
 import { getGeminiClient, geminiModel } from "./gemini.js";
 import type { AskAssistantInput } from "./assistant.validation.js";
 

@@ -1,7 +1,7 @@
 import { GoogleGenAI } from "@google/genai";
 
 import { env } from "../../config/env.js";
-import { HttpError } from "../../lib/httpError.js";
+import { HttpError } from "../../lib/http-error.js";
 
 export const geminiModel = env.geminiModel;
 

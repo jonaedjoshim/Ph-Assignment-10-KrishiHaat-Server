@@ -1,6 +1,6 @@
 import type { NextFunction, Request, Response } from "express";
 
-import { HttpError } from "../lib/httpError.js";
+import { HttpError } from "../lib/http-error.js";
 
 export const notFoundMiddleware = (_req: Request, res: Response) => {
   res.status(404).json({ success: false, message: "Route not found" });

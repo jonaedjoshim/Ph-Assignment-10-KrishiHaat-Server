@@ -1,4 +1,4 @@
-import { HttpError } from "../../lib/httpError.js";
+import { HttpError } from "../../lib/http-error.js";
 import { Batch } from "../batch/batch.model.js";
 import { Payment } from "../payment/payment.model.js";
 import { User, type IAuthUser } from "./user.model.js";

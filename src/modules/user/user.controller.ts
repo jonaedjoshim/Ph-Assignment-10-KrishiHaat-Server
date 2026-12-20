@@ -1,6 +1,6 @@
 import type { Request, Response } from "express";
 
-import { HttpError } from "../../lib/httpError.js";
+import { HttpError } from "../../lib/http-error.js";
 import * as userService from "./user.service.js";
 import {
   listUsersQuerySchema,

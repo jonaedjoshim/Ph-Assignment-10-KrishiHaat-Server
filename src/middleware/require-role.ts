@@ -2,7 +2,7 @@ import type { NextFunction, Request, Response } from "express";
 
 import { verifyBearerToken } from "../config/jwt.js";
 import { User } from "../modules/user/user.model.js";
-import { HttpError } from "../lib/httpError.js";
+import { HttpError } from "../lib/http-error.js";
 
 export const verifyToken = async (
   req: Request,

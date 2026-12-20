@@ -7,7 +7,7 @@ import { env } from "./config/env.js";
 import {
   errorMiddleware,
   notFoundMiddleware,
-} from "./middleware/error.middleware.js";
+} from "./middleware/error-handler.js";
 import router from "./routes/index.js";
 
 const allowedOrigins = [

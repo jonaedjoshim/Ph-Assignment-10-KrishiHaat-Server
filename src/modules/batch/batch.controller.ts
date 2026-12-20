@@ -1,6 +1,6 @@
 import type { Request, Response } from "express";
 
-import { HttpError } from "../../lib/httpError.js";
+import { HttpError } from "../../lib/http-error.js";
 import * as orderService from "../order/order.service.js";
 import { listOrdersQuerySchema } from "../order/order.validation.js";
 import * as batchService from "./batch.service.js";

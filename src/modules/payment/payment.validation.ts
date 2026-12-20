@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { stripUndefined } from "../../lib/stripUndefined.js";
+import { stripUndefined } from "../../lib/strip-undefined.js";
 
 const objectId = z.string().regex(/^[a-f\d]{24}$/i, "Invalid id");
 
