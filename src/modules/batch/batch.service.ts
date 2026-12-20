@@ -188,6 +188,29 @@ const transitions: Record<BatchStatusInput["status"], "open" | "dispatched"> = {
   cancelled: "open",
 };
 
+const cascadeOrderStatus = async (batchId: IBatch["_id"], status: BatchStatusInput["status"]) => {
+  if (status === "dispatched") {
+    await Order.updateMany(
+      { batchId, status: "confirmed" },
+      { $set: { status: "dispatched" } },
+    );
+  } else if (status === "delivered") {
+    await Order.updateMany(
+      { batchId, status: "dispatched" },
+      { $set: { status: "delivered" } },
+    );
+  } else {
+    await Order.updateMany(
+      { batchId, status: "confirmed" },
+      { $set: { status: "cancelled", paymentStatus: "refund_pending" } },
+    );
+    await Order.updateMany(
+      { batchId, status: "pending" },
+      { $set: { status: "cancelled" } },
+    );
+  }
+};
+
 export const changeBatchStatus = async (
   id: string,
   input: BatchStatusInput,
@@ -212,5 +235,6 @@ export const changeBatchStatus = async (
     );
   }
 
+  await cascadeOrderStatus(batch._id, input.status);
   return batch;
 };
