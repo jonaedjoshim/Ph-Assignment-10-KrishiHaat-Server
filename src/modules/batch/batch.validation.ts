@@ -8,8 +8,11 @@ export const batchIdSchema = z.object({ id: objectId });
 
 const batchFields = z.object({
   cropId: objectId,
+  title: z.string().trim().min(3).max(120),
   totalKg: z.number().positive().max(100_000),
   pricePerKg: z.number().positive().max(100_000),
+  minOrderKg: z.number().int().positive().max(100_000),
+  deliveryCharge: z.number().nonnegative().max(100_000),
   harvestDate: z.coerce.date(),
   district: z.string().trim().min(2).max(60),
   location: z.string().trim().max(160),
@@ -21,8 +24,11 @@ const editableFields = batchFields.omit({ cropId: true });
 
 export const createBatchSchema = batchFields.transform((data) => ({
   cropId: data.cropId,
+  title: data.title,
   totalKg: data.totalKg,
   pricePerKg: data.pricePerKg,
+  minOrderKg: data.minOrderKg,
+  deliveryCharge: data.deliveryCharge,
   harvestDate: data.harvestDate,
   district: data.district,
   ...stripUndefined({

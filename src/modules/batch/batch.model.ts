@@ -6,12 +6,18 @@ export type BatchStatus = "open" | "dispatched" | "delivered" | "cancelled";
 export interface IBatch {
   _id: Types.ObjectId;
   cropId: Types.ObjectId;
+  cropName: string;
+  category: string;
+  title: string;
   operatorEmail: string;
   operatorName?: string;
+  farmName?: string;
   code: string;
   totalKg: number;
   availableKg: number;
   pricePerKg: number;
+  minOrderKg: number;
+  deliveryCharge: number;
   harvestDate: Date;
   district: string;
   location?: string;
@@ -30,6 +36,15 @@ const batchSchema = new Schema<IBatch>(
       required: true,
       index: true,
     },
+    // Snapshots copied from the crop at creation time.
+    cropName: { type: String, required: true, trim: true },
+    category: {
+      type: String,
+      required: true,
+      trim: true,
+      enum: ["Fruit", "Vegetable", "Rice & Grain", "Fish", "Honey & Dairy", "Spice"],
+    },
+    title: { type: String, required: true, trim: true },
     operatorEmail: {
       type: String,
       required: true,
@@ -37,10 +52,13 @@ const batchSchema = new Schema<IBatch>(
       trim: true,
     },
     operatorName: { type: String, trim: true },
+    farmName: { type: String, trim: true },
     code: { type: String, required: true, unique: true, trim: true, uppercase: true },
     totalKg: { type: Number, required: true, min: 0.5 },
     availableKg: { type: Number, required: true, min: 0 },
     pricePerKg: { type: Number, required: true, min: 1 },
+    minOrderKg: { type: Number, required: true, min: 1 },
+    deliveryCharge: { type: Number, required: true, min: 0 },
     harvestDate: { type: Date, required: true },
     district: { type: String, required: true, trim: true },
     location: { type: String, trim: true },

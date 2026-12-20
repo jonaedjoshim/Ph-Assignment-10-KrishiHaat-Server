@@ -56,6 +56,10 @@ const buildFilter = async (
     const cropIds = crops.map((crop) => crop._id);
     filter.$or = [
       { code: pattern },
+      { title: pattern },
+      { cropName: pattern },
+      { category: pattern },
+      { farmName: pattern },
       { district: pattern },
       { location: pattern },
       { description: pattern },
@@ -125,9 +129,12 @@ export const createBatch = async (
 
   return Batch.create({
     ...input,
+    cropName: crop.name,
+    category: crop.category,
     code,
     operatorEmail,
     ...(operator?.name ? { operatorName: operator.name } : {}),
+    ...(operator?.farmName ? { farmName: operator.farmName } : {}),
     availableKg: input.totalKg,
     status: "open",
   });
