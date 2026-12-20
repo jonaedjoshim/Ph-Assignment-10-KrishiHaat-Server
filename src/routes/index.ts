@@ -33,7 +33,14 @@ router.get(
 router.get("/admin/stats", verifyToken, verifyAdmin, asyncHandler(userController.getAdminStats));
 
 // Admin aliases under /api/admin/* (same handlers, assignment paths).
-router.use("/admin/users", userRoutes);
+// Defined explicitly here instead of mounting userRoutes twice.
+router.get("/admin/users", verifyToken, verifyAdmin, asyncHandler(userController.listUsers));
+router.patch(
+  "/admin/users/:id/verify",
+  verifyToken,
+  verifyAdmin,
+  asyncHandler(userController.updateVerification),
+);
 router.get("/admin/batches", verifyToken, verifyAdmin, asyncHandler(batchController.listAllBatches));
 router.get("/admin/payments", verifyToken, verifyAdmin, asyncHandler(paymentController.listAllPayments));
 
