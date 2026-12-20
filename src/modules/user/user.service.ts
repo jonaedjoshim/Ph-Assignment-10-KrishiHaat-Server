@@ -1,4 +1,4 @@
-import { HttpError } from "../../utils/httpError.js";
+import { HttpError } from "../../lib/httpError.js";
 import { User, type IAuthUser } from "./user.model.js";
 import type { ListUsersQuery } from "./user.validation.js";
 

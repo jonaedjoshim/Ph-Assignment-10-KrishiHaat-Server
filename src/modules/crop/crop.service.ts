@@ -1,5 +1,5 @@
 import { Batch } from "../batch/batch.model.js";
-import { HttpError } from "../../utils/httpError.js";
+import { HttpError } from "../../lib/httpError.js";
 import { Crop, type ICrop } from "./crop.model.js";
 import type { CreateCropInput, UpdateCropInput } from "./crop.validation.js";
 
