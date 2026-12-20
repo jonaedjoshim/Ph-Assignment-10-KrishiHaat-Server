@@ -38,4 +38,5 @@ export const env = {
   sslcommerzStorePassword: process.env.SSLCOMMERZ_STORE_PASSWORD || "",
   sslcommerzIsLive: process.env.SSLCOMMERZ_IS_LIVE === "true",
   geminiApiKey: process.env.GEMINI_API_KEY || "",
+  geminiModel: process.env.GEMINI_AI_MODEL || "gemini-helium",
 };
