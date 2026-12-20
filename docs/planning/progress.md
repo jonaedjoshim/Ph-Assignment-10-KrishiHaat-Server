@@ -6,7 +6,7 @@ KrishiHaat is a farm-to-home harvest pre-order platform.
 - Server: Express + TypeScript + MongoDB (Mongoose) in this repo.
 - Auth: BetterAuth on client (MongoDB adapter + JWT plugin). Server verifies Bearer JWT via client JWKS and reads current `role`/`isVerified` from DB.
 - Payment: SSLCommerz sandbox (server-side init + callback validation).
-- AI: Gemini integration planned (server-side only). Billing/key setup currently blocked.
+- AI: Gemini assistant module added (`@google/genai` v3, Interactions API, server-only key). Live test blocked until billing/quota setup is fixed.
 
 ## Completed
 - [x] Express TypeScript base app, health route, env config, MongoDB connection.
@@ -18,11 +18,12 @@ KrishiHaat is a farm-to-home harvest pre-order platform.
 - [x] Payment module: model/routes/controller/service/validation (SSLCommerz init, callback/success/fail/cancel/ipn handling, validation, idempotent atomic stock decrement after valid payment).
 - [x] User module: admin list users + verify/unverify operator.
 - [x] Local DNS fix for MongoDB Atlas SRV lookup (`dns.setServers`).
+- [x] Server structure aligned with mentor reference: `middleware/`, `lib/`, central `routes/index.ts`.
+- [x] Server docs: architecture overview, API endpoints, DB collections, domain/business rules, planning.
+- [x] Assistant module: `POST /api/assistant` (auth required, zod validation, `previous_interaction_id` follow-ups, 503 when key missing / 502 on upstream failure).
 
 ## In Progress / Next
-- [ ] Align server structure/naming fully with mentor reference (small safe refactors).
-- [ ] Add project docs (architecture, API, DB, domain rules, planning).
-- [ ] Add Gemini AI assistant module (`@google/genai`, server-only key, doc-following).
+- [ ] Live-test Gemini assistant after billing/quota setup is fixed.
 - [ ] Add seed/demo data flow.
 - [ ] End-to-end SSLCommerz sandbox test (credentials + reachable sandbox needed).
 - [ ] Deploy server (Render) + client (Vercel) and verify callback URLs.
