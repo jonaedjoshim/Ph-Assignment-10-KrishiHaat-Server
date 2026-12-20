@@ -15,9 +15,9 @@ const batchFields = z.object({
   deliveryCharge: z.number().nonnegative().max(100_000),
   harvestDate: z.coerce.date(),
   district: z.string().trim().min(2).max(60),
-  location: z.string().trim().max(160),
-  image: z.string().trim().max(500),
-  description: z.string().trim().max(1000),
+  location: z.string().trim().max(160).optional(),
+  image: z.string().trim().max(500).optional(),
+  description: z.string().trim().max(1000).optional(),
 });
 
 const editableFields = batchFields.omit({ cropId: true });
@@ -51,18 +51,13 @@ export const batchStatusSchema = z.object({
 
 export const listBatchesQuerySchema = z
   .object({
-    search: z.string().trim().max(80),
-    district: z.string().trim().max(60),
-    category: z.enum([
-      "Fruit",
-      "Vegetable",
-      "Rice & Grain",
-      "Fish",
-      "Honey & Dairy",
-      "Spice",
-    ]),
-    cropId: objectId,
-    status: z.enum(["open", "dispatched", "delivered", "cancelled"]),
+    search: z.string().trim().max(80).optional(),
+    district: z.string().trim().max(60).optional(),
+    category: z
+      .enum(["Fruit", "Vegetable", "Rice & Grain", "Fish", "Honey & Dairy", "Spice"])
+      .optional(),
+    cropId: objectId.optional(),
+    status: z.enum(["open", "dispatched", "delivered", "cancelled"]).optional(),
     sort: z.enum(["harvestDate", "pricePerKg", "createdAt"]).default("harvestDate"),
     order: z.enum(["asc", "desc"]).default("desc"),
     page: z.coerce.number().int().min(1).max(10_000).default(1),

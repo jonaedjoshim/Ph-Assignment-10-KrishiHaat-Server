@@ -10,10 +10,10 @@ export const batchParamSchema = z.object({ batchId: objectId });
 const orderFields = z.object({
   batchId: objectId,
   quantityKg: z.number().int("Quantity must be a whole number of kg").positive().max(10_000),
-  deliveryAddress: z.string().trim().max(160),
-  deliveryDistrict: z.string().trim().max(60),
-  phone: z.string().trim().max(20),
-  note: z.string().trim().max(500),
+  deliveryAddress: z.string().trim().max(160).optional(),
+  deliveryDistrict: z.string().trim().max(60).optional(),
+  phone: z.string().trim().max(20).optional(),
+  note: z.string().trim().max(500).optional(),
 });
 
 export const createOrderSchema = orderFields.transform((data) => ({
@@ -29,22 +29,12 @@ export const createOrderSchema = orderFields.transform((data) => ({
 
 export const listOrdersQuerySchema = z
   .object({
-    status: z.enum([
-      "pending",
-      "confirmed",
-      "dispatched",
-      "delivered",
-      "failed",
-      "cancelled",
-    ]),
-    paymentStatus: z.enum([
-      "unpaid",
-      "pending",
-      "paid",
-      "failed",
-      "refund_pending",
-      "refunded",
-    ]),
+    status: z
+      .enum(["pending", "confirmed", "dispatched", "delivered", "failed", "cancelled"])
+      .optional(),
+    paymentStatus: z
+      .enum(["unpaid", "pending", "paid", "failed", "refund_pending", "refunded"])
+      .optional(),
     page: z.coerce.number().int().min(1).max(10_000).default(1),
     limit: z.coerce.number().int().min(1).max(50).default(12),
   })

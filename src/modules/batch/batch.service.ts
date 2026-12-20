@@ -142,8 +142,13 @@ export const createBatch = async (
   const operator = await User.findOne({ email: operatorEmail }).lean();
   const code = generateCode(crop.name, input.harvestDate);
 
+  const { location, image, description, ...requiredFields } = input;
+
   return Batch.create({
-    ...input,
+    ...requiredFields,
+    ...(location ? { location } : {}),
+    ...(image ? { image } : {}),
+    ...(description ? { description } : {}),
     cropName: crop.name,
     category: crop.category,
     code,

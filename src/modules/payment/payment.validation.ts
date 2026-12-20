@@ -32,7 +32,7 @@ const paymentStatuses = [
 
 export const listPaymentsQuerySchema = z
   .object({
-    status: z.enum(paymentStatuses),
+    status: z.enum(paymentStatuses).optional(),
     page: z.coerce.number().int().min(1).max(10_000).default(1),
     limit: z.coerce.number().int().min(1).max(50).default(20),
   })
