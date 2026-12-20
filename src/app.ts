@@ -8,11 +8,7 @@ import {
   errorMiddleware,
   notFoundMiddleware,
 } from "./middleware/error.middleware.js";
-import batchRoutes from "./modules/batch/batch.routes.js";
-import cropRoutes from "./modules/crop/crop.routes.js";
-import orderRoutes from "./modules/order/order.routes.js";
-import paymentRoutes from "./modules/payment/payment.routes.js";
-import userRoutes from "./modules/user/user.routes.js";
+import router from "./routes/index.js";
 
 const allowedOrigins = [
   env.clientUrl,
@@ -48,11 +44,7 @@ export const createApp = () => {
     res.json({ success: true, message: "KrishiHaat server is running" });
   });
 
-  app.use("/api/crops", cropRoutes);
-  app.use("/api/batches", batchRoutes);
-  app.use("/api/orders", orderRoutes);
-  app.use("/api/payments", paymentRoutes);
-  app.use("/api/users", userRoutes);
+  app.use("/api", router);
 
   app.use(notFoundMiddleware);
   app.use(errorMiddleware);
