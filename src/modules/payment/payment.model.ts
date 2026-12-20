@@ -13,6 +13,11 @@ export type PaymentStatus =
 export interface IPayment {
   _id: Types.ObjectId;
   orderId: Types.ObjectId;
+  batchId?: Types.ObjectId;
+  buyerEmail?: string;
+  operatorEmail?: string;
+  cropName?: string;
+  cardType?: string;
   tranId: string;
   valId?: string;
   sessionKey?: string;
@@ -33,6 +38,11 @@ const paymentSchema = new Schema<IPayment>(
       required: true,
       index: true,
     },
+    batchId: { type: Schema.Types.ObjectId, ref: "Batch", index: true },
+    buyerEmail: { type: String, trim: true },
+    operatorEmail: { type: String, trim: true },
+    cropName: { type: String, trim: true },
+    cardType: { type: String, trim: true },
     tranId: { type: String, required: true, unique: true, trim: true },
     valId: { type: String, trim: true },
     sessionKey: { type: String, trim: true },

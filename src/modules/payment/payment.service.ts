@@ -22,6 +22,7 @@ type GatewayInitResponse = {
 type GatewayValidationResponse = {
   status?: string;
   tran_id?: string;
+  card_type?: string;
   amount?: string | number;
   currency?: string;
   store_id?: string;
@@ -81,6 +82,10 @@ export const initPayment = async (
 
   const payment = await Payment.create({
     orderId: order._id,
+    batchId: order.batchId,
+    buyerEmail: userEmail,
+    ...(order.operatorEmail ? { operatorEmail: order.operatorEmail } : {}),
+    ...(order.cropName ? { cropName: order.cropName } : {}),
     tranId,
     amount: order.totalAmount,
     currency: "BDT",
@@ -277,7 +282,7 @@ export const handlePaymentCallback = async (
             status: "valid",
             valId: body.val_id,
             paidAt: new Date(),
-            gatewayResponse: validation,
+            gatewayResponse: validation, ...(validation.card_type ? { cardType: validation.card_type } : {}),
           },
         },
         { new: true },
@@ -311,7 +316,7 @@ export const handlePaymentCallback = async (
             status: "refund_pending",
             valId: body.val_id,
             paidAt: new Date(),
-            gatewayResponse: validation,
+            gatewayResponse: validation, ...(validation.card_type ? { cardType: validation.card_type } : {}),
           },
         },
         { new: true },
@@ -346,7 +351,7 @@ export const handlePaymentCallback = async (
           status: "valid",
           valId: body.val_id,
           paidAt: new Date(),
-          gatewayResponse: validation,
+          gatewayResponse: validation, ...(validation.card_type ? { cardType: validation.card_type } : {}),
         },
       },
       { new: true },
@@ -368,13 +373,17 @@ export const listMyPayments = async (userEmail: string) => {
   const orderIds = orders.map((order) => order._id);
 
   return Payment.find({ orderId: { $in: orderIds } })
+    .populate({
+      path: "orderId",
+      select: "cropName batchTitle quantityKg totalAmount status paymentStatus harvestDate image",
+    })
     .sort({ createdAt: -1 })
     .lean();
 };
 
 /** Admin view: no gateway secrets/responses are exposed. */
 const adminPaymentFields =
-  "_id orderId tranId amount currency status paidAt createdAt updatedAt";
+  "_id orderId batchId buyerEmail operatorEmail cropName cardType tranId valId amount currency status paidAt createdAt updatedAt";
 
 export const listAllPayments = async (query: ListPaymentsQuery) => {
   const filter: Record<string, unknown> = {};
