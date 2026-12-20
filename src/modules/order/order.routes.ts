@@ -5,7 +5,7 @@ import {
   verifyToken,
   verifyUser,
 } from "../../middlewares/auth.middleware.js";
-import { asyncHandler } from "../../utils/asyncHandler.js";
+import { asyncHandler } from "../../lib/asyncHandler.js";
 import * as controller from "./order.controller.js";
 
 const router = Router();
