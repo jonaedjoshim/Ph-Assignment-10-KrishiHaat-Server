@@ -1,14 +1,13 @@
-import dns from "node:dns";
-
 import { createApp } from "./app.js";
 import { connectDB } from "./config/db.js";
 import { env } from "./config/env.js";
-
-// Hardcoded public DNS for local networks where system DNS breaks MongoDB SRV lookups.
-dns.setServers(["8.8.8.8", "8.8.4.4", "1.1.1.1"]);
+import { resolveMongoUri } from "./lib/mongo-uri.js";
 
 const start = async () => {
-  await connectDB(env.mongodbUri);
+  // Resolve Atlas SRV records with public resolvers before connecting;
+  // local resolvers can refuse SRV lookups (querySrv ECONNREFUSED).
+  const mongoUri = await resolveMongoUri(env.mongodbUri);
+  await connectDB(mongoUri);
 
   const app = createApp();
   app.listen(env.port, () => {
