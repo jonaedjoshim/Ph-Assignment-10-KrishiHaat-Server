@@ -1,4 +1,6 @@
 import { HttpError } from "../../lib/httpError.js";
+import { Batch } from "../batch/batch.model.js";
+import { Payment } from "../payment/payment.model.js";
 import { User, type IAuthUser } from "./user.model.js";
 import type { ListUsersQuery } from "./user.validation.js";
 
@@ -52,6 +54,54 @@ export const listUsers = async (
     page: query.page,
     limit: query.limit,
     totalPages: Math.max(1, Math.ceil(total / query.limit)),
+  };
+};
+
+export const getAdminStats = async () => {
+  const [totalUsers, totalOperators, pendingOperators, totalBatches, revenue] =
+    await Promise.all([
+      User.countDocuments({}),
+      User.countDocuments({ role: "operator" }),
+      User.countDocuments({ role: "operator", isVerified: { $ne: true } }),
+      Batch.countDocuments({}),
+      Payment.aggregate([
+        { $match: { status: "valid" } },
+        { $group: { _id: null, totalRevenue: { $sum: "$amount" } } },
+      ]),
+    ]);
+
+  const revenueByCategory = await Payment.aggregate([
+    { $match: { status: "valid" } },
+    {
+      $lookup: {
+        from: "batches",
+        localField: "batchId",
+        foreignField: "_id",
+        as: "batch",
+      },
+    },
+    { $unwind: { path: "$batch", preserveNullAndEmptyArrays: true } },
+    {
+      $group: {
+        _id: { $ifNull: ["$batch.category", "Uncategorised"] },
+        revenue: { $sum: "$amount" },
+        payments: { $sum: 1 },
+      },
+    },
+    { $sort: { revenue: -1 } },
+  ]);
+
+  return {
+    totalUsers,
+    totalOperators,
+    pendingOperators,
+    totalBatches,
+    totalRevenue: revenue[0]?.totalRevenue ?? 0,
+    revenueByCategory: revenueByCategory.map((row) => ({
+      category: String(row._id),
+      revenue: row.revenue,
+      payments: row.payments,
+    })),
   };
 };
 

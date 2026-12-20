@@ -112,6 +112,46 @@ export const getMyOrderById = async (
   return order as unknown as IOrder;
 };
 
+export const getMyStats = async (userEmail: string) => {
+  const [totals, paid] = await Promise.all([
+    Order.aggregate([
+      { $match: { buyerEmail: userEmail } },
+      {
+        $group: {
+          _id: null,
+          totalOrders: { $sum: 1 },
+          activeOrders: {
+            $sum: {
+              $cond: [
+                { $in: ["$status", ["confirmed", "dispatched"]] },
+                1,
+                0,
+              ],
+            },
+          },
+        },
+      },
+    ]),
+    Order.aggregate([
+      { $match: { buyerEmail: userEmail, paymentStatus: "paid" } },
+      {
+        $group: {
+          _id: null,
+          totalKgPurchased: { $sum: "$quantityKg" },
+          totalSpent: { $sum: "$totalAmount" },
+        },
+      },
+    ]),
+  ]);
+
+  return {
+    totalOrders: totals[0]?.totalOrders ?? 0,
+    activeOrders: totals[0]?.activeOrders ?? 0,
+    totalKgPurchased: paid[0]?.totalKgPurchased ?? 0,
+    totalSpent: paid[0]?.totalSpent ?? 0,
+  };
+};
+
 const assertBatchOwner = async (batchId: string, operatorEmail: string) => {
   const batch = await Batch.findById(batchId).lean();
   if (!batch) throw new HttpError(404, "Batch not found");

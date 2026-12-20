@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 
 import { Crop } from "../crop/crop.model.js";
 import { Order } from "../order/order.model.js";
+import { Payment } from "../payment/payment.model.js";
 import { User } from "../user/user.model.js";
 import { HttpError } from "../../lib/httpError.js";
 import { Batch, type IBatch } from "./batch.model.js";
@@ -180,6 +181,35 @@ export const deleteBatch = async (id: string, operatorEmail: string) => {
 
   await Batch.findByIdAndDelete(id);
   return { id };
+};
+
+export const getOperatorStats = async (operatorEmail: string) => {
+  const [batchStats, revenue] = await Promise.all([
+    Batch.aggregate([
+      { $match: { operatorEmail } },
+      {
+        $group: {
+          _id: null,
+          totalBatches: { $sum: 1 },
+          openBatches: {
+            $sum: { $cond: [{ $eq: ["$status", "open"] }, 1, 0] },
+          },
+          totalKgSold: { $sum: { $subtract: ["$totalKg", "$availableKg"] } },
+        },
+      },
+    ]),
+    Payment.aggregate([
+      { $match: { operatorEmail, status: "valid" } },
+      { $group: { _id: null, totalRevenue: { $sum: "$amount" } } },
+    ]),
+  ]);
+
+  return {
+    totalBatches: batchStats[0]?.totalBatches ?? 0,
+    openBatches: batchStats[0]?.openBatches ?? 0,
+    totalKgSold: Math.max(0, batchStats[0]?.totalKgSold ?? 0),
+    totalRevenue: revenue[0]?.totalRevenue ?? 0,
+  };
 };
 
 const transitions: Record<BatchStatusInput["status"], "open" | "dispatched"> = {

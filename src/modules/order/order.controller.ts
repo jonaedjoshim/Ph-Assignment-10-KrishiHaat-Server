@@ -28,6 +28,11 @@ export const getMyOrderById = async (req: Request, res: Response) => {
   res.json({ success: true, data: order });
 };
 
+export const getMyStats = async (req: Request, res: Response) => {
+  const stats = await orderService.getMyStats(req.user!.email);
+  res.json({ success: true, data: stats });
+};
+
 export const listBatchOrders = async (req: Request, res: Response) => {
   const parsed = batchParamSchema.safeParse(req.params);
   if (!parsed.success) throw new HttpError(400, "Invalid batch id");

@@ -64,6 +64,11 @@ export const deleteBatch = async (req: Request, res: Response) => {
   res.json({ success: true, message: "Batch deleted", data: result });
 };
 
+export const getOperatorStats = async (req: Request, res: Response) => {
+  const stats = await batchService.getOperatorStats(req.user!.email);
+  res.json({ success: true, data: stats });
+};
+
 export const changeBatchStatus = async (req: Request, res: Response) => {
   const input = batchStatusSchema.parse(req.body);
   const batch = await batchService.changeBatchStatus(

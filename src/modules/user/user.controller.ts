@@ -19,6 +19,11 @@ export const listUsers = async (req: Request, res: Response) => {
   res.json({ success: true, ...(await userService.listUsers(query)) });
 };
 
+export const getAdminStats = async (_req: Request, res: Response) => {
+  const stats = await userService.getAdminStats();
+  res.json({ success: true, data: stats });
+};
+
 export const updateVerification = async (req: Request, res: Response) => {
   const id = parseId(req.params);
   const input = verifyUserSchema.parse(req.body);
