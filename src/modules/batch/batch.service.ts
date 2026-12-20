@@ -28,10 +28,13 @@ const generateCode = (cropName: string, harvestDate: Date) => {
   return `KH-${date}-${prefix}-${randomUUID().slice(0, 6).toUpperCase()}`;
 };
 
-const buildFilter = (
+const escapeRegex = (value: string) =>
+  value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+const buildFilter = async (
   query: ListBatchesQuery,
   scope: BatchScope,
-): Record<string, unknown> => {
+): Promise<Record<string, unknown>> => {
   const filter: Record<string, unknown> = {};
 
   if (scope.publicOnly) {
@@ -40,8 +43,26 @@ const buildFilter = (
   }
   if (scope.operatorEmail) filter.operatorEmail = scope.operatorEmail;
   if (query.status && !scope.publicOnly) filter.status = query.status;
-  if (query.district) filter.district = query.district;
+  if (query.district) filter.district = new RegExp(`^${escapeRegex(query.district)}$`, "i");
   if (query.cropId) filter.cropId = query.cropId;
+
+  if (query.search) {
+    const pattern = new RegExp(escapeRegex(query.search), "i");
+    const crops = await Crop.find({
+      $or: [{ name: pattern }, { nameBn: pattern }],
+    })
+      .select("_id")
+      .lean();
+    const cropIds = crops.map((crop) => crop._id);
+    filter.$or = [
+      { code: pattern },
+      { district: pattern },
+      { location: pattern },
+      { description: pattern },
+      { operatorName: pattern },
+      ...(cropIds.length > 0 ? [{ cropId: { $in: cropIds } }] : []),
+    ];
+  }
 
   return filter;
 };
@@ -50,7 +71,7 @@ export const listBatches = async (
   query: ListBatchesQuery,
   scope: BatchScope = {},
 ) => {
-  const filter = buildFilter(query, scope);
+  const filter = await buildFilter(query, scope);
   const sort: Record<string, 1 | -1> = {
     [query.sort]: query.order === "asc" ? 1 : -1,
   };

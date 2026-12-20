@@ -45,6 +45,7 @@ export const batchStatusSchema = z.object({
 
 export const listBatchesQuerySchema = z
   .object({
+    search: z.string().trim().max(80),
     district: z.string().trim().max(60),
     cropId: objectId,
     status: z.enum(["open", "dispatched", "delivered", "cancelled"]),
@@ -55,6 +56,7 @@ export const listBatchesQuerySchema = z
   })
   .transform((data) => ({
     ...stripUndefined({
+      search: data.search,
       district: data.district,
       cropId: data.cropId,
       status: data.status,
