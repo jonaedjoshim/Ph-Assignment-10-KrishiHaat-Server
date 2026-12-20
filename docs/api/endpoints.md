@@ -74,6 +74,22 @@ All order routes require auth token.
 | GET | `/api/users` | Admin | List users (`role`, `isVerified`, `page`, `limit`) |
 | PATCH | `/api/users/:id/verify` | Admin | Set `isVerified` true/false |
 
+## Assistant (`/api/assistant`) - Signed-in
+Gemini-powered KrishiHaat help assistant. API key is server-only (`GEMINI_API_KEY`); client never sees it.
+
+| Method | Path | Access | Purpose |
+|---|---|---|---|
+| POST | `/api/assistant` | Any signed-in role | Ask a question; returns `{ reply, interactionId }` |
+
+Request body:
+- `message` string (required, max 2000 chars)
+- `previousInteractionId` string (optional; pass the previous response `interactionId` to continue the conversation with server-side state)
+
+Notes:
+- Identity/role come from the verified Bearer token (DB-backed), never the body.
+- If `GEMINI_API_KEY` is not configured on the server, returns `503`.
+- Upstream Gemini failures return `502`.
+
 ## Response / Error
 - Success responses use `{ success: true, ... }`.
 - Errors are handled by centralized middleware (`HttpError` + error middleware).
