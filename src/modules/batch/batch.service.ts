@@ -39,13 +39,22 @@ const buildFilter = async (
   const filter: Record<string, unknown> = {};
 
   if (scope.publicOnly) {
+    // Open batches include sold-out ones; the client badges those.
     filter.status = "open";
-    filter.availableKg = { $gt: 0 };
   }
   if (scope.operatorEmail) filter.operatorEmail = scope.operatorEmail;
   if (query.status && !scope.publicOnly) filter.status = query.status;
   if (query.district) filter.district = new RegExp(`^${escapeRegex(query.district)}$`, "i");
   if (query.cropId) filter.cropId = query.cropId;
+  if (query.category && !query.cropId) {
+    const crops = await Crop.find({ category: query.category })
+      .select("_id")
+      .lean();
+    filter.$or = [
+      { cropId: { $in: crops.map((crop) => crop._id) } },
+      { category: new RegExp(`^${escapeRegex(query.category)}$`, "i") },
+    ];
+  }
 
   if (query.search) {
     const pattern = new RegExp(escapeRegex(query.search), "i");
@@ -55,7 +64,7 @@ const buildFilter = async (
       .select("_id")
       .lean();
     const cropIds = crops.map((crop) => crop._id);
-    filter.$or = [
+    const searchOr = [
       { code: pattern },
       { title: pattern },
       { cropName: pattern },
@@ -67,6 +76,12 @@ const buildFilter = async (
       { operatorName: pattern },
       ...(cropIds.length > 0 ? [{ cropId: { $in: cropIds } }] : []),
     ];
+    if (filter.$or) {
+      filter.$and = [{ $or: filter.$or }, { $or: searchOr }];
+      delete filter.$or;
+    } else {
+      filter.$or = searchOr;
+    }
   }
 
   return filter;
@@ -107,7 +122,6 @@ export const getBatchById = async (
   const filter: Record<string, unknown> = { _id: id };
   if (scope.publicOnly) {
     filter.status = "open";
-    filter.availableKg = { $gt: 0 };
   }
   if (scope.operatorEmail) filter.operatorEmail = scope.operatorEmail;
 

@@ -53,17 +53,26 @@ export const listBatchesQuerySchema = z
   .object({
     search: z.string().trim().max(80),
     district: z.string().trim().max(60),
+    category: z.enum([
+      "Fruit",
+      "Vegetable",
+      "Rice & Grain",
+      "Fish",
+      "Honey & Dairy",
+      "Spice",
+    ]),
     cropId: objectId,
     status: z.enum(["open", "dispatched", "delivered", "cancelled"]),
     sort: z.enum(["harvestDate", "pricePerKg", "createdAt"]).default("harvestDate"),
     order: z.enum(["asc", "desc"]).default("desc"),
     page: z.coerce.number().int().min(1).max(10_000).default(1),
-    limit: z.coerce.number().int().min(1).max(50).default(12),
+    limit: z.coerce.number().int().min(1).max(50).default(9),
   })
   .transform((data) => ({
     ...stripUndefined({
       search: data.search,
       district: data.district,
+      category: data.category,
       cropId: data.cropId,
       status: data.status,
     }),
