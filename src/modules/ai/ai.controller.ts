@@ -1,11 +1,11 @@
 import type { Request, Response } from "express";
 
-import * as assistantService from "./assistant.service.js";
-import { askAssistantSchema } from "./assistant.validation.js";
+import * as aiService from "./ai.service.js";
+import { askAssistantSchema } from "./ai.validation.js";
 
 export const askAssistant = async (req: Request, res: Response) => {
   const input = askAssistantSchema.parse(req.body);
-  const result = await assistantService.answerAssistantMessage(input, {
+  const result = await aiService.answerAssistantMessage(input, {
     email: req.user!.email,
     role: req.user!.role,
   });

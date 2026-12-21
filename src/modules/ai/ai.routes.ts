@@ -2,7 +2,7 @@ import { Router } from "express";
 
 import { verifyToken } from "../../middleware/require-role.js";
 import { asyncHandler } from "../../lib/async-handler.js";
-import * as controller from "./assistant.controller.js";
+import * as controller from "./ai.controller.js";
 
 const router = Router();
 

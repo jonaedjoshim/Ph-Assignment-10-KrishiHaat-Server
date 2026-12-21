@@ -9,7 +9,7 @@ import * as orderController from "../modules/order/order.controller.js";
 import orderRoutes from "../modules/order/order.routes.js";
 import * as paymentController from "../modules/payment/payment.controller.js";
 import paymentRoutes from "../modules/payment/payment.routes.js";
-import assistantRoutes from "../modules/assistant/assistant.routes.js";
+import aiRoutes from "../modules/ai/ai.routes.js";
 import * as userController from "../modules/user/user.controller.js";
 import userRoutes from "../modules/user/user.routes.js";
 
@@ -20,7 +20,8 @@ router.use("/batches", batchRoutes);
 router.use("/orders", orderRoutes);
 router.use("/payments", paymentRoutes);
 router.use("/users", userRoutes);
-router.use("/assistant", assistantRoutes);
+router.use("/assistant", aiRoutes);
+router.use("/ai", aiRoutes);
 
 // Role dashboard stats (assignment API paths).
 router.get("/user/stats", verifyToken, verifyUser, asyncHandler(orderController.getMyStats));
