@@ -15,7 +15,10 @@ import type {
 
 type GatewayInitResponse = {
   status?: string;
+  failedreason?: string;
   sessionkey?: string;
+  // SSLCommerz returns the checkout page as "GatewayPageURL" (capitalised).
+  GatewayPageURL?: string;
   gatewaypageurl?: string;
 };
 
@@ -127,8 +130,11 @@ export const initPayment = async (
       },
     );
 
-    if (data.status !== "SUCCESS" || !data.gatewaypageurl) {
-      throw new Error("Gateway rejected the session");
+    const gatewayUrl = data.GatewayPageURL ?? data.gatewaypageurl;
+    if (data.status !== "SUCCESS" || !gatewayUrl) {
+      throw new Error(
+        `Gateway rejected the session${data.failedreason ? `: ${data.failedreason}` : ""}`,
+      );
     }
 
     await Payment.findByIdAndUpdate(payment._id, {
@@ -138,7 +144,7 @@ export const initPayment = async (
       },
     });
 
-    return { gatewayUrl: data.gatewaypageurl, tranId, paymentId: payment._id };
+    return { gatewayUrl, tranId, paymentId: payment._id };
   } catch (error) {
     logGatewayError(error);
     await Payment.findByIdAndUpdate(payment._id, { $set: { status: "failed" } });
