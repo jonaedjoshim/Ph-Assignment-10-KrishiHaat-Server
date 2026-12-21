@@ -89,12 +89,16 @@ All order routes require auth token.
 | GET | `/api/operator/stats` | Operator | Own batches, open batches, kg sold, valid-payment revenue |
 | GET | `/api/admin/stats` | Admin | Platform users/operators (incl. pending verification), batches, revenue, revenue by crop category |
 
-## Assistant (`/api/assistant`) - Signed-in
-Gemini-powered KrishiHaat help assistant. API key is server-only (`GEMINI_API_KEY`); client never sees it.
+## Assistant (`/api/ai`, alias `/api/assistant`) - Signed-in
+Gemini-powered KrishiHaat help assistant (`modules/ai`). API key is server-only (`GEMINI_API_KEY`); client never sees it.
+Intent-based DB context (see `modules/ai/data-intent.ts`): open batches, crops,
+caller's latest order/payment (buyer), caller's batch orders (operator),
+latest system payment (admin), plus approved FAQ policy answers (`faq.ts`).
 
 | Method | Path | Access | Purpose |
 |---|---|---|---|
-| POST | `/api/assistant` | Any signed-in role | Ask a question; returns `{ reply, interactionId }` |
+| POST | `/api/ai` | Any signed-in role | Ask a question; returns `{ reply, interactionId }` |
+| POST | `/api/assistant` | Any signed-in role | Alias of `/api/ai` (kept for the dashboard page) |
 
 Request body:
 - `message` string (required, max 2000 chars)

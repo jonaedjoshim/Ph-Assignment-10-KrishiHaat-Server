@@ -19,13 +19,13 @@ Client repo = `client/`, server repo = `server/`. Kept in sync with
 | Operator dashboard stats (aggregation) | `dashboard/operator` | `GET /api/operator/stats` |
 | Admin dashboard stats + revenue-by-category | `dashboard/admin` | `GET /api/admin/stats` |
 | Profile update (all roles) | `dashboard/profile` | BetterAuth session + user module |
-| AI assistant (Gemini, key server-only) | `dashboard/assistant` | `modules/assistant` (`/api/assistant`) |
+| AI assistant (Gemini, key server-only, DB context by intent + FAQ) | `dashboard/assistant` (`components/dashboard/assistant-chat`) | `modules/ai` (`/api/ai`, alias `/api/assistant`) |
 | Challenge 1: server search/filter/sort on `/batches` | `batches/batch-filters.tsx` (URL params) | `modules/batch` list query |
 | Challenge 2: token + role middlewares | sends Bearer JWT (`lib/api.ts`) | `middleware/auth.middleware.ts` |
 | Challenge 3: server pagination (9/page) | pagination links on `/batches` | `modules/batch` (`skip`/`limit`, total count) |
 | Challenge 4: no overselling (atomic decrement) | sold-out/refund message on payment result | `modules/payment` guarded `findOneAndUpdate` |
-| Seed data (8 crops, 2 verified operators, 10+ batches, paid orders) | — | pending — see TASK_BREAKDOWN Phase 4 |
-| Motion animation (hero + batch cards) | pending — Phase 4 | — |
-| Route `loading.tsx` skeletons | pending — Phase 4 | — |
-| README (name, purpose, live URL, credentials, packages, AI note) | pending — Phase 5 | pending — Phase 5 |
-| Deploy (Vercel + Render), CORS/trusted origins, callback URLs | pending — Phase 5 | pending — Phase 5 |
+| Seed data (8 crops, 2 verified operators, 10+ batches, paid orders) | demo accounts via sign-up | `src/scripts/seed.ts` (run done: 8/10/14/14) |
+| Motion animation (hero + batch cards) | `components/site/motion-reveal.tsx` (framer-motion) | — |
+| Route `loading.tsx` skeletons | `(public)/loading.tsx` + `(dashboard)/loading.tsx` | — |
+| README (name, purpose, live URL, credentials, packages, AI note) | `client/README.md` | `server/README.md` |
+| Deploy (Vercel + Render), CORS/trusted origins, callback URLs | pending — needs owner's Vercel/Render login | pending — same; env-based callbacks ready |
