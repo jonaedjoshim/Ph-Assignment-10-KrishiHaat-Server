@@ -22,17 +22,19 @@ KrishiHaat is a farm-to-home harvest pre-order platform.
 - [x] Server docs: architecture overview, API endpoints, DB collections, domain/business rules, planning.
 - [x] Phase 0 docs restructure (PH railway pattern): updated collections/endpoints/business-rules to match current models; added `docs/requirements/SRS.md`, `REQUIREMENT_TRACEABILITY.md`, `docs/planning/TASK_BREAKDOWN.md`.
 - [x] Assistant module: `POST /api/assistant` (auth required, zod validation, `previous_interaction_id` follow-ups, 503 when key missing / 502 on upstream failure).
+- [x] Phase 1 server cleanup: kebab-case lib/middleware renames, explicit admin routes (no double-mount), server SRV resolver (`lib/mongo-uri.ts`), zod optional-field fixes, SSLCommerz `GatewayPageURL` case fix (init verified live: sandbox 200).
+- [x] Phase 2 AI: `modules/assistant` -> `modules/ai` (`POST /api/ai` + `/api/assistant` alias), `faq.ts` + intent-scoped DB context (open batches/crops/my order/my payment/batch orders/latest payment). Live test answered from seeded DB data.
+- [x] Seed script (`src/scripts/seed.ts`) run: 8 crops, 10 batches (all statuses), 14 orders, 14 payments.
+- [x] READMEs written (client + server) with demo accounts, packages, env and deploy notes.
 
 ## In Progress / Next
-- [ ] Phase 1 server naming cleanup (kebab-case lib/middleware, stats into module routes, SRV resolver in startup) — see TASK_BREAKDOWN.
-- [ ] Live-test Gemini assistant after billing/quota setup is fixed.
-- [ ] Add seed/demo data flow.
-- [ ] End-to-end SSLCommerz sandbox test (credentials + reachable sandbox needed).
-- [ ] Deploy server (Render) + client (Vercel) and verify callback URLs.
+- [ ] Deploy server (Render) + client (Vercel) with production env (owner login needed), then browser-complete a sandbox checkout.
+- [ ] Set the owner's own SSLCommerz sandbox store in deployed env (local `.env` still holds placeholder values; test store `testbox`/`qwerty` verified locally).
+- [ ] Browser-complete a sandbox checkout to visually confirm the success callback (init + validation code paths verified via API).
 
 ## Blockers
-- SSLCommerz sandbox credentials/reachability not confirmed for end-to-end payment test.
-- Gemini API key exists but billing/quota setup blocked (`OR_CCR_104` prepaid card issue reported earlier).
+- Deployment needs the owner's Vercel/Render login (no CLI credentials in this environment).
+- Production SSLCommerz store credentials must be supplied by the owner in the deployed env (local sandbox test store verified).
 
 ## Commit Discipline
 - Use small, meaningful commits by topic (`feat:`, `fix:`, `refactor:`, `docs:`, `chore:`).
