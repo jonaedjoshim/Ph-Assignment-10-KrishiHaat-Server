@@ -198,8 +198,8 @@ export const answerAssistantMessage = async (
 
   console.log("ai intent", intent, "faq matches", faqs.map((f) => f.id));
 
-  try {
-    const interaction = await ai.interactions.create({
+  const createInteraction = () =>
+    ai.interactions.create({
       model: geminiModel,
       input: buildInput(
         input.message,
@@ -211,6 +211,23 @@ export const answerAssistantMessage = async (
         ? { previous_interaction_id: previousInteractionId }
         : {}),
     });
+
+  try {
+    let interaction;
+    // Free-tier 503s are transient capacity errors; one short retry rides
+    // over most of them before the user ever sees a failure.
+    try {
+      interaction = await createInteraction();
+    } catch (firstError) {
+      const status = (firstError as { status?: number })?.status;
+      const message =
+        firstError instanceof Error ? firstError.message : "";
+      const transient =
+        status === 503 || /503|UNAVAILABLE|overloaded/i.test(message);
+      if (!transient) throw firstError;
+      await new Promise((resolve) => setTimeout(resolve, 1800));
+      interaction = await createInteraction();
+    }
 
     return {
       reply:
