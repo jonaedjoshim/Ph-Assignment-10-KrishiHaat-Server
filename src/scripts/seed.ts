@@ -15,12 +15,12 @@ import { Payment } from "../modules/payment/payment.model.js";
 const OPERATORS = {
   mango: {
     email: "farmer@demo-krishi.com",
-    name: "Rahim Uddin",
+    name: "Farmer Demo",
     farmName: "Barind Mango Growers",
   },
   honey: {
     email: "pending@demo-krishi.com",
-    name: "Fatema Khatun",
+    name: "Pending Farmer",
     farmName: "Sundarbans Honey Collective",
   },
 } as const;
@@ -28,14 +28,14 @@ const OPERATORS = {
 const BUYERS = {
   main: {
     email: "customer@demo-krishi.com",
-    name: "Test Buyer",
+    name: "Customer Demo",
     phone: "01700000001",
     deliveryDistrict: "Dhaka",
     deliveryAddress: "House 12, Road 5, Dhanmondi, Dhaka",
   },
   second: {
     email: "customer@demo-krishi.com",
-    name: "Karim Islam",
+    name: "Customer Demo",
     phone: "01700000002",
     deliveryDistrict: "Chattogram",
     deliveryAddress: "House 3, Agrabad, Chattogram",
