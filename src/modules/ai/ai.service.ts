@@ -1,6 +1,3 @@
-import axios from "axios";
-
-import { env } from "../../config/env.js";
 import { HttpError } from "../../lib/http-error.js";
 import { Batch } from "../batch/batch.model.js";
 import { Crop } from "../crop/crop.model.js";
@@ -174,64 +171,6 @@ function buildInput(
   return sections.join("\n\n");
 }
 
-type AiProvider = {
-  name: string;
-  url: string;
-  apiKey: string;
-  model: string;
-};
-
-// Provider order: OpenRouter (primary) -> Gemini (next function) -> Groq.
-const openRouterProvider = (): AiProvider | null =>
-  env.openRouterApiKey
-    ? {
-        name: "openrouter",
-        url: "https://openrouter.ai/api/v1/chat/completions",
-        apiKey: env.openRouterApiKey,
-        model: env.openRouterModel,
-      }
-    : null;
-
-const groqProvider = (): AiProvider | null =>
-  env.groqApiKey
-    ? {
-        name: "groq",
-        url: "https://api.groq.com/openai/v1/chat/completions",
-        apiKey: env.groqApiKey,
-        model: "llama-3.3-70b-versatile",
-      }
-    : null;
-
-const callProvider = async (
-  provider: AiProvider,
-  prompt: string,
-): Promise<string | null> => {
-  try {
-    const { data } = await axios.post<{
-      choices?: { message?: { content?: string } }[];
-    }>(
-      provider.url,
-      {
-        model: provider.model,
-        messages: [{ role: "user", content: prompt }],
-      },
-      {
-        headers: { Authorization: `Bearer ${provider.apiKey}` },
-        timeout: 10_000,
-      },
-    );
-    const content = data.choices?.[0]?.message?.content?.trim();
-    if (content) {
-      console.log("ai answered via", provider.name);
-      return content;
-    }
-    return null;
-  } catch (error) {
-    console.error(`ai provider ${provider.name} failed`, error);
-    return null;
-  }
-};
-
 // Doc-following call: GoogleGenAI Interactions API
 // (https://aistudio.google.com/docs/get-started), with server-side state via
 // previous_interaction_id for follow-up turns. Real DB rows are fetched by
@@ -263,15 +202,6 @@ export const answerAssistantMessage = async (
   }
 
   console.log("ai intent", intent, "faq matches", faqs.map((f) => f.id));
-
-  const fullPrompt = buildInput(input.message, false, faqs, dataContext);
-
-  // Primary: OpenRouter (skipped when no key is configured).
-  const openRouter = openRouterProvider();
-  if (openRouter) {
-    const reply = await callProvider(openRouter, fullPrompt);
-    if (reply) return { reply, interactionId: null };
-  }
 
   const createInteraction = () => {
     if (!ai) {
@@ -318,12 +248,6 @@ export const answerAssistantMessage = async (
       interactionId: interaction.id ?? null,
     };
   } catch (error) {
-    // Last resort: Groq.
-    const groq = groqProvider();
-    if (groq) {
-      const reply = await callProvider(groq, fullPrompt);
-      if (reply) return { reply, interactionId: null };
-    }
     if (error instanceof HttpError) throw error;
     console.error("assistant reply failed", error);
     throw new HttpError(
