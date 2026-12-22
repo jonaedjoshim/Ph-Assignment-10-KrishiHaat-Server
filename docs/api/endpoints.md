@@ -1,6 +1,6 @@
 # KrishiHaat API Endpoints
 
-Base URL (local): `http://localhost:5000`
+Base URL (local): `http://localhost:5000` · Production: `https://krishihaat.onrender.com`
 API prefix: `/api`
 Health: `GET /health`
 

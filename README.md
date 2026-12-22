@@ -84,7 +84,7 @@ role + `isVerified` from the `user` collection on every request.
 ```bash
 npm install
 cp .env.example .env
-npm run dev        # tsx watch, http://localhost:5000
+npm run dev        # tsx watch, http://localhost:5000 (production: https://krishihaat.onrender.com)
 npm run build      # tsc → dist/
 npm start          # node dist/server.js
 ```
