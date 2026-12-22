@@ -17,6 +17,9 @@ export const getGeminiClient = (): GoogleGenAI => {
     );
   }
 
-  client ??= new GoogleGenAI({ apiKey: env.geminiApiKey });
+  client ??= new GoogleGenAI({
+    apiKey: env.geminiApiKey,
+    httpOptions: { timeout: 15_000 },
+  });
   return client;
 };

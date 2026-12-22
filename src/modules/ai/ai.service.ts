@@ -217,7 +217,7 @@ const callProvider = async (
       },
       {
         headers: { Authorization: `Bearer ${provider.apiKey}` },
-        timeout: 20_000,
+        timeout: 10_000,
       },
     );
     const content = data.choices?.[0]?.message?.content?.trim();
