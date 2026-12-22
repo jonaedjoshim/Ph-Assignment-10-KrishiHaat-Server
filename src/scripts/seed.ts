@@ -96,7 +96,7 @@ const CROPS: SeedCrop[] = [
     category: "Fish",
     season: "August to October",
     image:
-      "https://images.unsplash.com/photo-1500937386664-56d1dfef3854?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=1200&q=80",
     description: "Padma river hilsha, caught and iced the same morning.",
   },
   {
