@@ -39,4 +39,11 @@ export const env = {
   sslcommerzIsLive: process.env.SSLCOMMERZ_IS_LIVE === "true",
   geminiApiKey: process.env.GEMINI_API_KEY || "",
   geminiModel: process.env.GEMINI_AI_MODEL || "gemini-2.5-flash",
+  groqApiKey: process.env.GROQ_API_KEY || "",
+  openRouterApiKey: process.env.OPENROUTER_API_KEY || "",
+  openRouterModel:
+    process.env.OPENROUTER_MODEL ||
+    "meta-llama/llama-3.3-70b-instruct:free",
+  xaiApiKey: process.env.XAI_API_KEY || "",
+  xaiModel: process.env.XAI_MODEL || "grok-4",
 };
