@@ -44,6 +44,4 @@ export const env = {
   openRouterModel:
     process.env.OPENROUTER_MODEL ||
     "meta-llama/llama-3.3-70b-instruct:free",
-  xaiApiKey: process.env.XAI_API_KEY || "",
-  xaiModel: process.env.XAI_MODEL || "grok-4",
 };
