@@ -6,7 +6,7 @@ and pay with SSLCommerz (sandbox), admins manage crops and verification.
 Dashboards stats come from MongoDB aggregation pipelines.
 
 - **Client repo:** Ph-Assignment-10-KrishiHaat-Client (Next.js, Vercel)
-- **Target live URLs:** client https://krishihaat.vercel.app · server on Render
+- **Live URLs:** client https://krishihaat-mj.vercel.app · server https://krishihaat.onrender.com
 
 ## Architecture (modular pattern)
 
