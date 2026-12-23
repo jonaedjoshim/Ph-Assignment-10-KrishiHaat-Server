@@ -14,11 +14,13 @@ export const errorMiddleware = (
 ) => {
   const statusCode = err instanceof HttpError ? err.statusCode : 500;
 
-  // Never leak internal error details to clients.
+  // HttpError messages are curated and safe to show; never leak internals.
   const message =
-    statusCode < 500 && err instanceof Error
+    err instanceof HttpError && err instanceof Error
       ? err.message
-      : "Something went wrong";
+      : statusCode < 500 && err instanceof Error
+        ? err.message
+        : "Something went wrong";
 
   if (statusCode >= 500) console.error(err);
 
