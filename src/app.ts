@@ -30,6 +30,8 @@ export const createApp = () => {
       allowedHeaders: ["Content-Type", "Authorization"],
     }),
   );
+  // SSLCommerz callbacks arrive as URL-encoded form posts.
+  app.use(express.urlencoded({ extended: true }));
   app.use(express.json({ limit: "1mb" }));
 
   const apiLimiter = rateLimit({
